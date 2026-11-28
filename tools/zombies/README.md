@@ -61,7 +61,7 @@ npm run check:zombie
     node tools/zombies/bake-navigation.cjs
     node tools/zombies/manifest.cjs
 
-지금의 bake-navigation은 144만 칸의 전용 검역단지 경로를 굽는다. 이전 섬용 nav-grid.bin.gz와 sector 파일은 보관하지만 v110 좀비 미션에서는 요청하지 않는다. 전용 맵은 check-zombie-map에서 섬 분리·네 그래픽 단계·목표 연결·철교 높이·저장 분리·반복 진입과 일반 복원을 검사한다.
+v110에서는 144만 칸의 전용 검역단지 경로를 구웠다. 이전 섬용 nav-grid.bin.gz와 sector 파일은 보관하지만 전용 좀비 미션에서는 요청하지 않는다. 전용 맵은 check-zombie-map에서 섬 분리·네 그래픽 단계·목표 연결·철교 높이·저장 분리·반복 진입과 일반 복원을 검사한다.
 
 ## v111 확장 구역
 
