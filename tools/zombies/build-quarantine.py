@@ -1,4 +1,4 @@
-# v110 백야 검역단지 건축 모듈을 블렌더 원본으로 제작한다.
+# v111 확장 검역단지의 건축·실내 모듈을 블렌더 원본으로 제작한다.
 import bpy, math, sys
 from pathlib import Path
 out=Path(sys.argv[sys.argv.index('--')+1])
@@ -99,6 +99,40 @@ finish('drum')
 bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=1,location=(0,0,.18));o=bpy.context.object;o.scale=(2.8,1.2,.65);o.data.materials.append(mats['snow']);parts.append(o)
 for v in o.data.vertices:v.co.z=max(-.26,v.co.z)
 finish('snowbank')
+# v111 실내 격벽·병상·수납·제어 설비를 작은 공유 모듈로 만든다.
+box((0,0,1.8),(8,.22,3.6),'cement',.02)
+box((0,-.13,.18),(7.95,.025,.35),'cladding',.005)
+box((0,0,3.59),(8.02,.27,.06),'steel',.005);finish('partition')
+for x in [-.35,.35]:
+ for y in [-.82,.82]:box((x,y,.35),(.055,.055,.7),'steel',.01)
+box((0,0,.53),(.85,2,.12),'cladding',.025)
+box((0,0,.67),(.8,1.94,.18),'snow',.05)
+box((0,.65,.81),(.65,.38,.12),'snow',.045)
+for y in [-.93,.93]:box((0,y,.82),(.85,.045,.5),'steel',.01)
+finish('bed')
+box((0,0,1),(.85,.6,2),'cladding',.025)
+for x in [-.205,.205]:
+ box((x,-.312,1),(.39,.025,1.91),'steel',.01)
+ box((x+.1,-.339,1.05),(.035,.025,.16),'rust',.005)
+ for z in [1.58,1.64,1.70]:box((x,-.33,z),(.24,.02,.012),'cladding',.002)
+finish('locker')
+for x in [-1.15,1.15]:
+ for y in [-.28,.28]:box((x,y,1),(.06,.06,2),'steel',.005)
+for z in [.2,.7,1.2,1.75]:box((0,0,z),(2.4,.65,.06),'cladding',.01)
+for x,z in [(-.7,.45),(.55,.95),(-.5,1.45)]:box((x,0,z),(.55,.48,.4),'rust',.025)
+finish('shelving')
+box((0,0,.55),(1.6,.7,1.1),'cladding',.035)
+box((0,0,1.12),(1.72,.78,.1),'steel',.015)
+box((0,.17,1.32),(.62,.12,.36),'steel',.025)
+box((0,.102,1.32),(.51,.012,.25),'lamp',.005)
+for x in [-.55,-.38,.37,.54]:cyl((x,-.15,1.18),.04,.04,'red' if x<0 else 'amber',n=8)
+finish('console')
+# v111 철망은 공유 알파 텍스처 한 장을 쓰는 평면과 실제 기둥으로 만든다.
+m=bpy.data.materials.new('wire');m.diffuse_color=(.4,.44,.45,1);mats['wire']=m
+bpy.ops.mesh.primitive_plane_add(size=2,location=(0,0,1.3));o=bpy.context.object;o.rotation_euler.x=math.pi/2;o.scale=(4,1.05,1);bpy.ops.object.transform_apply(location=False,rotation=False,scale=True);o.data.materials.append(m);parts.append(o)
+for x in [-3.92,3.92]:cyl((x,0,1.2),.055,2.4,'steel',n=8)
+for z in [.25,2.35]:cyl((0,0,z),.03,8,'steel',(0,math.pi/2,0),6)
+box((0,0,.16),(8,.2,.32),'cement',.02);finish('fence')
 out.parent.mkdir(parents=True,exist_ok=True)
 bpy.ops.export_scene.gltf(filepath=str(out),export_format='GLB',export_yup=True,export_cameras=False,export_lights=False)
 print('검역단지 모듈 GLB:',out)
