@@ -1,0 +1,911 @@
+{
+  "version": 112,
+  "mainBefore": "2fc836cb4030daeea500d105c35ec933b3ff3b40",
+  "pagesBefore": "2fc836cb4030daeea500d105c35ec933b3ff3b40",
+  "sourceBranch": "feat/zombie-guidance-v112",
+  "testedFeature": "540244a898d13556d27ae069e13b1e02155e63a4",
+  "testedFeatureTree": "9e4d648845bb207691cbb04510201d9a435ff633",
+  "testedCandidateTree": "ed24a6897efec850e02e798b5b59b7bedbdcbd19",
+  "runtimeSourceHash": "c95cc7a0b29025eeb70ff79ad22f218302f22402ddd85c1c3c810284df882e76",
+  "scope": "v110~v112의 20개 커밋을 충돌 없이 병합한 후보에서 전체 65개 및 CI 추가 8개를 새로 실행",
+  "complete": true,
+  "recordedAt": "2026-11-29T23:19:16.622806+09:00",
+  "environment": {
+    "node": "v24.22.3",
+    "browser": "Chromium / SwiftShader",
+    "hardwareGPU": false,
+    "mobile": "화면·터치 모사, 실제 휴대폰 GPU 검증 아님"
+  },
+  "command": "CHECK_OUT=/workspace/artifacts/v112-merge/full-checks npm run check",
+  "summary": {
+    "total": 65,
+    "passed": 65,
+    "failed": 0,
+    "unavailable": 0,
+    "ciAdditionalPassed": 8
+  },
+  "checks": [
+    {
+      "name": "check-aim.cjs",
+      "command": "node tools/check-aim.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 90.4,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-aim/console.log"
+    },
+    {
+      "name": "check-air-hud.cjs",
+      "command": "node tools/check-air-hud.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 21.5,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-air-hud/console.log"
+    },
+    {
+      "name": "check-air-visibility.cjs",
+      "command": "node tools/check-air-visibility.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 26.8,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-air-visibility/console.log"
+    },
+    {
+      "name": "check-airdrop.cjs",
+      "command": "node tools/check-airdrop.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 41.9,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-airdrop/console.log"
+    },
+    {
+      "name": "check-artifact-paths.cjs",
+      "command": "node tools/check-artifact-paths.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 0.1,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-artifact-paths/console.log"
+    },
+    {
+      "name": "check-attachments.cjs",
+      "command": "node tools/check-attachments.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 42,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-attachments/console.log"
+    },
+    {
+      "name": "check-auto-quality.cjs",
+      "command": "node tools/check-auto-quality.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 34.2,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-auto-quality/console.log"
+    },
+    {
+      "name": "check-bundled-viewmodels.cjs",
+      "command": "node tools/check-bundled-viewmodels.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 127.8,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-bundled-viewmodels/console.log"
+    },
+    {
+      "name": "check-cabin-instruments.cjs",
+      "command": "node tools/check-cabin-instruments.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 31.7,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-cabin-instruments/console.log"
+    },
+    {
+      "name": "check-cabin-model.cjs",
+      "command": "node tools/check-cabin-model.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 30.2,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-cabin-model/console.log"
+    },
+    {
+      "name": "check-cabin-mounts.cjs",
+      "command": "node tools/check-cabin-mounts.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 32.3,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-cabin-mounts/console.log"
+    },
+    {
+      "name": "check-cabin-steering.cjs",
+      "command": "node tools/check-cabin-steering.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 32.1,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-cabin-steering/console.log"
+    },
+    {
+      "name": "check-classic-hands.cjs",
+      "command": "node tools/check-classic-hands.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 63.1,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-classic-hands/console.log"
+    },
+    {
+      "name": "check-clearance.cjs",
+      "command": "node tools/check-clearance.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 6.8,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-clearance/console.log"
+    },
+    {
+      "name": "check-combat-environment.cjs",
+      "command": "node tools/check-combat-environment.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 48.6,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-combat-environment/console.log"
+    },
+    {
+      "name": "check-combat.cjs",
+      "command": "node tools/check-combat.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 60.7,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-combat/console.log"
+    },
+    {
+      "name": "check-driving-controls.cjs",
+      "command": "node tools/check-driving-controls.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 29.8,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-driving-controls/console.log"
+    },
+    {
+      "name": "check-driving-input.cjs",
+      "command": "node tools/check-driving-input.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 28.5,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-driving-input/console.log"
+    },
+    {
+      "name": "check-expanded-motion.cjs",
+      "command": "node tools/check-expanded-motion.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 36.2,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-expanded-motion/console.log"
+    },
+    {
+      "name": "check-fire-flipbook.cjs",
+      "command": "node tools/check-fire-flipbook.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 64.5,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-fire-flipbook/console.log"
+    },
+    {
+      "name": "check-gameplay-polish.cjs",
+      "command": "node tools/check-gameplay-polish.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 49.8,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-gameplay-polish/console.log"
+    },
+    {
+      "name": "check-glock-import.mjs",
+      "command": "node tools/check-glock-import.mjs assets/models/viewmodels/glock17.fbx",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 1.2,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-glock-import/console.log"
+    },
+    {
+      "name": "check-graphics-recovery.cjs",
+      "command": "node tools/check-graphics-recovery.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 45.5,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-graphics-recovery/console.log"
+    },
+    {
+      "name": "check-hand-poses.cjs",
+      "command": "node tools/check-hand-poses.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 143.3,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-hand-poses/console.log"
+    },
+    {
+      "name": "check-knife-motions.cjs",
+      "command": "node tools/check-knife-motions.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 57.9,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-knife-motions/console.log"
+    },
+    {
+      "name": "check-knife-touch.cjs",
+      "command": "node tools/check-knife-touch.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 26.7,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-knife-touch/console.log"
+    },
+    {
+      "name": "check-knives.cjs",
+      "command": "node tools/check-knives.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 58.7,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-knives/console.log"
+    },
+    {
+      "name": "check-live-session.cjs",
+      "command": "node tools/check-live-session.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 121,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-live-session/console.log"
+    },
+    {
+      "name": "check-m4-model.mjs",
+      "command": "node tools/check-m4-model.mjs assets/models/viewmodels/m4_animations.zip",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 1.1,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-m4-model/console.log"
+    },
+    {
+      "name": "check-map-drive.cjs",
+      "command": "node tools/check-map-drive.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 41,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-map-drive/console.log"
+    },
+    {
+      "name": "check-map-hydrology.cjs",
+      "command": "node tools/check-map-hydrology.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 6,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-map-hydrology/console.log"
+    },
+    {
+      "name": "check-mobile-models.cjs",
+      "command": "node tools/check-mobile-models.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 0.2,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-mobile-models/console.log"
+    },
+    {
+      "name": "check-mobile-scene.cjs",
+      "command": "node tools/check-mobile-scene.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 130.2,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-mobile-scene/console.log"
+    },
+    {
+      "name": "check-mobile-stability.cjs",
+      "command": "node tools/check-mobile-stability.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 156.1,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-mobile-stability/console.log"
+    },
+    {
+      "name": "check-native-reticle.cjs",
+      "command": "node tools/check-native-reticle.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 36.5,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-native-reticle/console.log"
+    },
+    {
+      "name": "check-original-weapon-audio.cjs",
+      "command": "node tools/check-original-weapon-audio.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 2.8,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-original-weapon-audio/console.log"
+    },
+    {
+      "name": "check-patch-people.cjs",
+      "command": "node tools/check-patch-people.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 96.4,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-patch-people/console.log"
+    },
+    {
+      "name": "check-plane-model.cjs",
+      "command": "node tools/check-plane-model.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 33.5,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-plane-model/console.log"
+    },
+    {
+      "name": "check-primary-scopes.cjs",
+      "command": "node tools/check-primary-scopes.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 26.7,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-primary-scopes/console.log"
+    },
+    {
+      "name": "check-quality-performance.cjs",
+      "command": "node tools/check-quality-performance.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 58.8,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-quality-performance/console.log"
+    },
+    {
+      "name": "check-reloads.cjs",
+      "command": "node tools/check-reloads.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 45.7,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-reloads/console.log"
+    },
+    {
+      "name": "check-render-clarity.cjs",
+      "command": "node tools/check-render-clarity.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 133.3,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-render-clarity/console.log"
+    },
+    {
+      "name": "check-render-prep.cjs",
+      "command": "node tools/check-render-prep.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 67.1,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-render-prep/console.log"
+    },
+    {
+      "name": "check-scope-models.mjs",
+      "command": "node tools/check-scope-models.mjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 0.9,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-scope-models/console.log"
+    },
+    {
+      "name": "check-session-polish.cjs",
+      "command": "node tools/check-session-polish.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 46,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-session-polish/console.log"
+    },
+    {
+      "name": "check-shot-hearing.cjs",
+      "command": "node tools/check-shot-hearing.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 28.7,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-shot-hearing/console.log"
+    },
+    {
+      "name": "check-smoke-trail.cjs",
+      "command": "node tools/check-smoke-trail.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 28,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-smoke-trail/console.log"
+    },
+    {
+      "name": "check-spectator-prep.cjs",
+      "command": "node tools/check-spectator-prep.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 29.4,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-spectator-prep/console.log"
+    },
+    {
+      "name": "check-startup.cjs",
+      "command": "node tools/check-startup.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 50.7,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-startup/console.log"
+    },
+    {
+      "name": "check-throwable-motion.cjs",
+      "command": "node tools/check-throwable-motion.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 32.1,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-throwable-motion/console.log"
+    },
+    {
+      "name": "check-training-range.cjs",
+      "command": "node tools/check-training-range.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 102.1,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-training-range/console.log"
+    },
+    {
+      "name": "check-validation-reports.cjs",
+      "command": "node tools/check-validation-reports.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 0,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-validation-reports/console.log"
+    },
+    {
+      "name": "check-vehicle-cabin.cjs",
+      "command": "node tools/check-vehicle-cabin.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 34.7,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-vehicle-cabin/console.log"
+    },
+    {
+      "name": "check-vehicle-physics.cjs",
+      "command": "node tools/check-vehicle-physics.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 32.7,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-vehicle-physics/console.log"
+    },
+    {
+      "name": "check-vehicle-throwable-vfx.cjs",
+      "command": "node tools/check-vehicle-throwable-vfx.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 34.1,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-vehicle-throwable-vfx/console.log"
+    },
+    {
+      "name": "check-vehicle-tuning.cjs",
+      "command": "node tools/check-vehicle-tuning.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 29.7,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-vehicle-tuning/console.log"
+    },
+    {
+      "name": "check-vehicle-wheels.cjs",
+      "command": "node tools/check-vehicle-wheels.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 27,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-vehicle-wheels/console.log"
+    },
+    {
+      "name": "check-weapon-audio.cjs",
+      "command": "node tools/check-weapon-audio.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 40.7,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-weapon-audio/console.log"
+    },
+    {
+      "name": "check-weapon-catalog.cjs",
+      "command": "node tools/check-weapon-catalog.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 77.1,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-weapon-catalog/console.log"
+    },
+    {
+      "name": "check-weapon-surface.cjs",
+      "command": "node tools/check-weapon-surface.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 41.4,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-weapon-surface/console.log"
+    },
+    {
+      "name": "check-zombie-ai.cjs",
+      "command": "node tools/check-zombie-ai.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 44.7,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-zombie-ai/console.log"
+    },
+    {
+      "name": "check-zombie-guidance.cjs",
+      "command": "node tools/check-zombie-guidance.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 137.6,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-zombie-guidance/console.log"
+    },
+    {
+      "name": "check-zombie-map.cjs",
+      "command": "node tools/check-zombie-map.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 55.2,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-zombie-map/console.log"
+    },
+    {
+      "name": "check-zombie-mode.cjs",
+      "command": "node tools/check-zombie-mode.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 114.6,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-zombie-mode/console.log"
+    },
+    {
+      "name": "check-zombie-perf.cjs",
+      "command": "node tools/check-zombie-perf.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 1044.5,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/full-checks/check-zombie-perf/console.log"
+    }
+  ],
+  "ciAdditionalChecks": [
+    {
+      "name": "expanded-motion-fallback",
+      "command": "MOTION_FALLBACK=1 node tools/check-expanded-motion.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 39.4,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/ci-matrix/expanded-motion-fallback/console.log"
+    },
+    {
+      "name": "throwable-motion-fallback",
+      "command": "THROW_FALLBACK=1 node tools/check-throwable-motion.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 32.2,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/ci-matrix/throwable-motion-fallback/console.log"
+    },
+    {
+      "name": "knives-fallback",
+      "command": "KNIFE_FALLBACK=1 node tools/check-knives.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 57.6,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/ci-matrix/knives-fallback/console.log"
+    },
+    {
+      "name": "training-range-fallback",
+      "command": "RANGE_FALLBACK=1 node tools/check-training-range.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 103.5,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/ci-matrix/training-range-fallback/console.log"
+    },
+    {
+      "name": "vehicle-physics-fallback",
+      "command": "VEHICLE_FALLBACK=1 node tools/check-vehicle-physics.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 31.9,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/ci-matrix/vehicle-physics-fallback/console.log"
+    },
+    {
+      "name": "driving-input-mobile",
+      "command": "DRIVE_MOBILE=1 node tools/check-driving-input.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 24.3,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/ci-matrix/driving-input-mobile/console.log"
+    },
+    {
+      "name": "vehicle-cabin-mobile",
+      "command": "CABIN_MOBILE=1 node tools/check-vehicle-cabin.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 30.1,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/ci-matrix/vehicle-cabin-mobile/console.log"
+    },
+    {
+      "name": "skid-trails",
+      "command": "node tools/capture-skid-trails.cjs after",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 31,
+      "reason": "",
+      "log": "/workspace/artifacts/v112-merge/ci-matrix/skid-trails/console.log"
+    }
+  ],
+  "clearance": {
+    "command": "node tools/check-clearance.cjs",
+    "status": "통과",
+    "activeLimitMm": 3,
+    "returnLimitMm": 10,
+    "thresholdChanged": false,
+    "report": "/workspace/artifacts/v112-merge/full-checks/check-clearance/report.json"
+  },
+  "integrationFix": {
+    "problem": "640×360 PC 창에서 상단 보조 안내가 기존 목표 패널에 겹침",
+    "beforeOverlapPx2": 2019.1875,
+    "fix": "700px 이하 PC 창의 중복 보조 안내만 접음. 목표 패널·배지·바닥 경로는 유지, 모바일은 기존 배치 유지.",
+    "regression": "check-zombie-guidance.cjs에 640×360 겹침·목표 표시 유지 검사 추가",
+    "subchecks": 32,
+    "visualNote": "전후 화면은 알림 표시 시점이 다르다. 수정 범위는 상단 보조 안내와 기존 목표 패널의 겹침이며, 640px 유지·숨김 조건과 배지 겹침을 별도로 검사했다.",
+    "before": "/workspace/artifacts/v112-merge/hud-preflight/640x360.jpg",
+    "after": "/workspace/artifacts/v112-merge/full-checks/check-zombie-guidance/zombies/guide-640x360.jpg"
+  },
+  "zombieLive": {
+    "scenario": "전체 미션 실제 조작",
+    "difficulty": "infected",
+    "quality": "potato",
+    "viewport": {
+      "width": 640,
+      "height": 360
+    },
+    "complete": true,
+    "partial": false,
+    "wallSeconds": 1005.396457926,
+    "gameSeconds": 1003.7726999996803,
+    "stageSeconds": [
+      23.01840000000054,
+      64.48919999999656,
+      361.4058000000613,
+      51.57010000000997,
+      186.30009999986186,
+      316.9890999997501
+    ],
+    "FPS": 5.39715735099906,
+    "p99ms": 333.4000000000233,
+    "onePercentFPS": 2.477589080589275,
+    "over50ms": 5358,
+    "maxFrameMs": 850,
+    "peakHeap": 551547448,
+    "peakRendererRSS": 1751691264,
+    "peakGpuRSS": 2159566848,
+    "maxActive": 44,
+    "retryLimit": 2,
+    "performanceTargets": {
+      "FPS": 60,
+      "p99ms": 33,
+      "over50ms": 0,
+      "meets": false,
+      "hardwareGPU": false
+    },
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "runtimeSourceHash": "c95cc7a0b29025eeb70ff79ad22f218302f22402ddd85c1c3c810284df882e76"
+  },
+  "zombieStats": {
+    "kills": 504,
+    "heads": 497,
+    "shots": 880,
+    "hits": 769,
+    "combo": 24,
+    "bestCombo": 64,
+    "retries": 0,
+    "weapons": [
+      "ar7",
+      "p92"
+    ],
+    "phaseTimes": [
+      {
+        "phase": 0,
+        "name": "프롤로그 · 검역 정문",
+        "seconds": 23.01840000000054,
+        "kills": 13
+      },
+      {
+        "phase": 1,
+        "name": "목표 1 · 보급소 확보",
+        "seconds": 64.48919999999656,
+        "kills": 19
+      },
+      {
+        "phase": 2,
+        "name": "목표 2 · 발전기 재가동",
+        "seconds": 361.4058000000613,
+        "kills": 190
+      },
+      {
+        "phase": 3,
+        "name": "목표 3 · 다리 돌파",
+        "seconds": 51.57010000000997,
+        "kills": 14
+      },
+      {
+        "phase": 4,
+        "name": "목표 4 · 무전탑 신호",
+        "seconds": 186.30009999986186,
+        "kills": 48
+      },
+      {
+        "phase": 5,
+        "name": "최종 목표 · 비상 헬기장",
+        "seconds": 316.9890999997501,
+        "kills": 220
+      }
+    ],
+    "route": "foot"
+  },
+  "ordinaryLiveSummaries": [
+    {
+      "mode": "training",
+      "summary": {
+        "frames": 140,
+        "fps": 5.504789166574921,
+        "p50Ms": 183.29999999999563,
+        "p95Ms": 233.39999999999418,
+        "p99Ms": 316.70000000000437,
+        "maxMs": 333.3000000000029,
+        "firstFrameMs": 36.69999999925494,
+        "peakHeap": 144895672,
+        "peakBacking": 370865842,
+        "peakJsWithBacking": 514896541,
+        "peakMemoryApi": 618210066,
+        "peakRendererRss": 1653669888,
+        "longestTaskMs": 90
+      },
+      "start": {
+        "callMs": 11229.599999999627,
+        "setup": {
+          "ms": 444.90000000037253,
+          "heapBefore": 587237881,
+          "heapAfter": 618202526
+        },
+        "warmup": {
+          "ms": 7260.799999998882,
+          "compileMs": 715.6000000014901,
+          "heapBefore": 618210066,
+          "heapAfter": 415341250,
+          "viewmodels": 6,
+          "texturesQueued": 149,
+          "texturesRemaining": 0
+        },
+        "paused": false,
+        "resolution": {
+          "scale": 0.6,
+          "percent": 60,
+          "mode": "자동",
+          "rendererPixelRatio": 1,
+          "composerPixelRatio": 0.6
+        },
+        "viewmodels": 6
+      }
+    },
+    {
+      "mode": "match",
+      "summary": {
+        "frames": 192,
+        "fps": 5.184719120542019,
+        "p50Ms": 200,
+        "p95Ms": 283.29999999999563,
+        "p99Ms": 366.70000000000437,
+        "maxMs": 400,
+        "firstFrameMs": 51.59999999962747,
+        "peakHeap": 102387488,
+        "peakBacking": 386604619,
+        "peakJsWithBacking": 488988661,
+        "peakMemoryApi": 463568810,
+        "peakRendererRss": 1640677376,
+        "longestTaskMs": 250
+      },
+      "start": {
+        "callMs": 11497.799999998882,
+        "setup": {
+          "ms": 608.0999999996275,
+          "heapBefore": 361569396,
+          "heapAfter": 449481987
+        },
+        "warmup": {
+          "ms": 7326.4000000003725,
+          "compileMs": 1017.4000000003725,
+          "heapBefore": 449489583,
+          "heapAfter": 463568810,
+          "viewmodels": 6,
+          "texturesQueued": 123,
+          "texturesRemaining": 0
+        },
+        "paused": false,
+        "resolution": {
+          "scale": 0.6,
+          "percent": 60,
+          "mode": "자동",
+          "rendererPixelRatio": 1,
+          "composerPixelRatio": 0.6
+        },
+        "viewmodels": 6
+      }
+    }
+  ],
+  "evidence": {
+    "full": "/workspace/artifacts/v112-merge/full-checks/results.json",
+    "matrix": "/workspace/artifacts/v112-merge/ci-matrix/results.json",
+    "guidance": "/workspace/artifacts/v112-merge/full-checks/check-zombie-guidance/report.json",
+    "zombie": "/workspace/artifacts/v112-merge/full-checks/check-zombie-perf/report.json",
+    "ordinaryLive": "/workspace/artifacts/v112-merge/full-checks/check-live-session/report.json"
+  },
+  "notes": [
+    "전체 65개 검사는 이번 병합 후보에서 모두 새로 실행했다. 이전 버전의 통과 기록을 대체 사용하지 않았다.",
+    "전체 미션은 기본 검사 명령으로 시간을 건너뛰거나 일시정지·무적을 사용하지 않고 실제 입력으로 진행했다. 정상 체크포인트 재시도는 최대 2회까지 허용한다.",
+    "검사 대상 실행 파일과 최종 보고 시점의 SHA-256 지문이 일치한다. 검사 후 추가한 것은 병합 보고서뿐이다.",
+    "신규 원본 이미지·영상·검사 로그는 저장소 밖에 보관하며 기존 미디어나 Git 히스토리는 정리하지 않았다."
+  ],
+  "knownLimitations": [
+    "SwiftShader 측정은 5.40FPS·p99 333.40ms·50ms 초과 5358프레임으로 성능 목표에 미달했다. 실제 PC·휴대폰 하드웨어 성능 검증은 남아 있다.",
+    "이번 전체 미션 자동 완주는 보통 난이도이며, 모든 난이도의 신규 전체 완주나 초보자 소요 시간 실험은 아니다."
+  ],
+  "postReportValidation": {
+    "command": "node tools/check-validation-reports.cjs",
+    "status": "통과",
+    "exitCode": 0,
+    "log": "/workspace/artifacts/v112-merge/post-report-validation.log"
+  }
+}

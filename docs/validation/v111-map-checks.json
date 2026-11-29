@@ -1,0 +1,609 @@
+{
+  "version": 111,
+  "scope": "전용 맵 확장 작업 브랜치의 관련 검사 일곱 개",
+  "base": "ad46c22dd4a142c725bcbdaf2debff59e5297f97",
+  "complete": true,
+  "passed": 7,
+  "total": 7,
+  "fullSuiteRerun": false,
+  "fullSuiteNote": "일반 공통 JS가 바뀌지 않아 이번 작업에서는 관련 검사만 실행했다. v110의 64/64 결과는 별도 이전 기록이며 이번 실행으로 합산하지 않는다.",
+  "commands": [
+    "CHECK_ONLY=check-zombie-map.cjs,check-zombie-ai.cjs,check-zombie-mode.cjs CHECK_OUT=/workspace/artifacts/v111-zombie-map/geometry-checks npm run check",
+    "CHECK_ONLY=check-clearance.cjs,check-mobile-scene.cjs,check-quality-performance.cjs,check-zombie-perf.cjs CHECK_OUT=/workspace/artifacts/v111-zombie-map/session-checks npm run check"
+  ],
+  "checks": [
+    {
+      "name": "check-clearance.cjs",
+      "command": "node tools/check-clearance.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 8,
+      "reason": "",
+      "log": "/workspace/artifacts/v111-zombie-map/session-checks/check-clearance/console.log"
+    },
+    {
+      "name": "check-mobile-scene.cjs",
+      "command": "node tools/check-mobile-scene.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 132.9,
+      "reason": "",
+      "log": "/workspace/artifacts/v111-zombie-map/session-checks/check-mobile-scene/console.log"
+    },
+    {
+      "name": "check-quality-performance.cjs",
+      "command": "node tools/check-quality-performance.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 63.7,
+      "reason": "",
+      "log": "/workspace/artifacts/v111-zombie-map/session-checks/check-quality-performance/console.log"
+    },
+    {
+      "name": "check-zombie-ai.cjs",
+      "command": "node tools/check-zombie-ai.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 48.3,
+      "reason": "",
+      "log": "/workspace/artifacts/v111-zombie-map/geometry-checks/check-zombie-ai/console.log"
+    },
+    {
+      "name": "check-zombie-map.cjs",
+      "command": "node tools/check-zombie-map.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 61.6,
+      "reason": "",
+      "log": "/workspace/artifacts/v111-zombie-map/geometry-checks/check-zombie-map/console.log"
+    },
+    {
+      "name": "check-zombie-mode.cjs",
+      "command": "node tools/check-zombie-mode.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 102.9,
+      "reason": "",
+      "log": "/workspace/artifacts/v111-zombie-map/geometry-checks/check-zombie-mode/console.log"
+    },
+    {
+      "name": "check-zombie-perf.cjs",
+      "command": "node tools/check-zombie-perf.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 1174.2,
+      "reason": "",
+      "log": "/workspace/artifacts/v111-zombie-map/session-checks/check-zombie-perf/console.log"
+    }
+  ],
+  "clearance": {
+    "activeLimitMm": 3,
+    "returnLimitMm": 10,
+    "cases": 180,
+    "frames": 32334,
+    "maxActiveMm": 0,
+    "maxReturnMm": 9.973789399778342,
+    "failures": []
+  },
+  "map": {
+    "oldWallMetres": [
+      480,
+      700
+    ],
+    "wallMetres": [
+      960,
+      1000
+    ],
+    "areaRatio": 2.857142857142857,
+    "terrainMetres": 1400,
+    "oldBuildings": 18,
+    "buildings": 89,
+    "interiorLayouts": 60,
+    "districts": 6,
+    "roads": 37,
+    "crossings": 3,
+    "upperRoutes": 3,
+    "containerCourts": 3,
+    "placedItems": 5401,
+    "staticColliders": 4283,
+    "navCells": 1881600,
+    "oldNavCells": 1440000,
+    "navStepMetres": 0.75,
+    "geometryBytes": 298132,
+    "oldGeometryBytes": 243784,
+    "navCacheBytes": 16320,
+    "mapFilesBytes": 1251866,
+    "oldMapFilesBytes": 424290,
+    "layoutBytes": 936726,
+    "normalSharedJsAdditionalBytes": 0
+  },
+  "mapSubchecks": [
+    {
+      "name": "일반 첫 로딩에 전용 맵 요청 없음",
+      "status": "통과"
+    },
+    {
+      "name": "섬과 독립된 백야 검역단지 선택",
+      "status": "통과"
+    },
+    {
+      "name": "기존 섬 렌더 객체가 장면에서 분리됨",
+      "status": "통과"
+    },
+    {
+      "name": "새 충돌·도로·지도 자료로 완전히 교체",
+      "status": "통과"
+    },
+    {
+      "name": "바다·녹지 없는 전용 지형과 배수로",
+      "status": "통과"
+    },
+    {
+      "name": "potato 품질에서 섬·풀 부활 없음",
+      "status": "통과"
+    },
+    {
+      "name": "low 품질에서 섬·풀 부활 없음",
+      "status": "통과"
+    },
+    {
+      "name": "medium 품질에서 섬·풀 부활 없음",
+      "status": "통과"
+    },
+    {
+      "name": "high 품질에서 섬·풀 부활 없음",
+      "status": "통과"
+    },
+    {
+      "name": "확장 좌표와 188만 칸 압축 경로 사용",
+      "status": "통과"
+    },
+    {
+      "name": "모든 목표·연료·철교·출구가 연결됨",
+      "status": "통과"
+    },
+    {
+      "name": "철교의 보이는 높이와 실제 바닥 일치",
+      "status": "통과"
+    },
+    {
+      "name": "이전 섬 체크포인트와 새 진행이 섞이지 않음",
+      "status": "통과"
+    },
+    {
+      "name": "헬기 접근·회전익을 위한 새 착륙장 공간",
+      "status": "통과"
+    },
+    {
+      "name": "89동·60개 실내·여섯 구역과 넓어진 외벽",
+      "status": "통과"
+    },
+    {
+      "name": "도로망에 여러 순환 경로 존재",
+      "status": "통과"
+    },
+    {
+      "name": "표시하지 않는 먼 소품과 구역별 컬링",
+      "status": "통과"
+    },
+    {
+      "name": "실내 눈 입자 숨김과 외부 복귀",
+      "status": "통과"
+    },
+    {
+      "name": "세 횡단로의 경로·실제 바닥 통과",
+      "status": "통과"
+    },
+    {
+      "name": "배수로 네 경사로 실제 왕복 통과",
+      "status": "통과"
+    },
+    {
+      "name": "세 상부 길의 진입·높이·하강 실제 통과",
+      "status": "통과"
+    },
+    {
+      "name": "실내 복도·병실 문과 캡슐 실제 통과",
+      "status": "통과"
+    },
+    {
+      "name": "일반 모드의 같은 섬 객체·충돌·미니맵 복원",
+      "status": "통과"
+    },
+    {
+      "name": "일반 모드에서 전용 건축 객체 제거",
+      "status": "통과"
+    },
+    {
+      "name": "반복 진입 때 전용 건축·자료 재사용",
+      "status": "통과"
+    }
+  ],
+  "actualWalks": [
+    {
+      "ok": true,
+      "from": [
+        140,
+        -55
+      ],
+      "to": [
+        140,
+        55
+      ],
+      "end": [
+        140.7140593165039,
+        8,
+        54.16521216581707
+      ],
+      "target": [
+        140,
+        8,
+        55
+      ],
+      "maxY": 8.200000000000001
+    },
+    {
+      "ok": true,
+      "from": [
+        -300,
+        -55
+      ],
+      "to": [
+        -300,
+        55
+      ],
+      "end": [
+        -300,
+        8,
+        54.01999999999948
+      ],
+      "target": [
+        -300,
+        8,
+        55
+      ],
+      "maxY": 8.200000000000001
+    },
+    {
+      "ok": true,
+      "from": [
+        370,
+        -55
+      ],
+      "to": [
+        370,
+        55
+      ],
+      "end": [
+        369.75,
+        8,
+        53.94879829569096
+      ],
+      "target": [
+        370,
+        8,
+        55
+      ],
+      "maxY": 8.200000000000001
+    },
+    {
+      "ok": true,
+      "from": [
+        -430,
+        -40
+      ],
+      "to": [
+        -430,
+        40
+      ],
+      "end": [
+        -429.75,
+        8,
+        39.04879829569138
+      ],
+      "target": [
+        -430,
+        8,
+        40
+      ],
+      "maxY": 8
+    },
+    {
+      "ok": true,
+      "from": [
+        -80,
+        -40
+      ],
+      "to": [
+        -80,
+        40
+      ],
+      "end": [
+        -80.25,
+        8,
+        39.04879829569138
+      ],
+      "target": [
+        -80,
+        8,
+        40
+      ],
+      "maxY": 8
+    },
+    {
+      "ok": true,
+      "from": [
+        260,
+        -40
+      ],
+      "to": [
+        260,
+        40
+      ],
+      "end": [
+        260.25,
+        8,
+        39.04879829569138
+      ],
+      "target": [
+        260,
+        8,
+        40
+      ],
+      "maxY": 8
+    },
+    {
+      "ok": true,
+      "from": [
+        430,
+        -40
+      ],
+      "to": [
+        430,
+        40
+      ],
+      "end": [
+        429.75,
+        8,
+        39.04879829569138
+      ],
+      "target": [
+        430,
+        8,
+        40
+      ],
+      "maxY": 8
+    },
+    {
+      "ok": true,
+      "from": [
+        -219,
+        -374.56
+      ],
+      "to": [
+        -144,
+        -374.56
+      ],
+      "end": [
+        -144.9439168472027,
+        8,
+        -374.25
+      ],
+      "target": [
+        -144,
+        8,
+        -374.56
+      ],
+      "maxY": 10.73
+    },
+    {
+      "ok": true,
+      "from": [
+        317,
+        -116
+      ],
+      "to": [
+        403,
+        -116
+      ],
+      "end": [
+        402.02879829569747,
+        8,
+        -116.25
+      ],
+      "target": [
+        403,
+        8,
+        -116
+      ],
+      "maxY": 10.4
+    },
+    {
+      "ok": true,
+      "from": [
+        155,
+        323.05
+      ],
+      "to": [
+        253,
+        323.05
+      ],
+      "end": [
+        252.00794157955795,
+        8,
+        323.25
+      ],
+      "target": [
+        253,
+        8,
+        323.05
+      ],
+      "maxY": 13.43
+    },
+    {
+      "ok": true,
+      "from": [
+        -230,
+        -298
+      ],
+      "to": [
+        -230,
+        -278
+      ],
+      "end": [
+        -229.6665663714681,
+        8,
+        -278.8334340605118
+      ],
+      "target": [
+        -230,
+        8,
+        -278
+      ],
+      "maxY": 8
+    },
+    {
+      "ok": true,
+      "from": [
+        -305,
+        -298
+      ],
+      "to": [
+        -305,
+        -274
+      ],
+      "end": [
+        -305.91281930671465,
+        8,
+        -274.41281953627515
+      ],
+      "target": [
+        -305,
+        8,
+        -274
+      ],
+      "maxY": 8
+    },
+    {
+      "ok": true,
+      "from": [
+        -210,
+        250
+      ],
+      "to": [
+        -210,
+        270
+      ],
+      "end": [
+        -209.2376871473572,
+        8,
+        269.23766374627303
+      ],
+      "target": [
+        -210,
+        8,
+        270
+      ],
+      "maxY": 8
+    }
+  ],
+  "mission": {
+    "sourceHash": "24465e852394f9909b7d20f113a18d8f3eb3e7dd199163776df37458b4cc267d",
+    "runtimeSourceHash": "85cb5c36ae81efd9eab177d13ab37cd09e04cb00108fe95f7cb4317971055916",
+    "complete": true,
+    "difficulty": "infected",
+    "quality": "potato",
+    "viewport": {
+      "width": 640,
+      "height": 360
+    },
+    "gameSeconds": 1132.0296999996222,
+    "wallSeconds": 1136.0439596529998,
+    "stageSeconds": [
+      21.311400000006106,
+      68.22090000000321,
+      364.559800000074,
+      60.732299999991824,
+      334.63999999973055,
+      282.5652999998165
+    ],
+    "FPS": 5.349856283406218,
+    "p99ms": 316.70000000001164,
+    "onePercentFPS": 2.5792702779269456,
+    "over50ms": 5989,
+    "maxFrameMs": 1016.5999999999985,
+    "peakHeap": 595317284,
+    "peakRendererRSS": 1823612928,
+    "peakGpuRSS": 2146127872,
+    "maxActive": 44,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "performanceTargets": {
+      "FPS": 60,
+      "p99ms": 33,
+      "over50ms": 0,
+      "meets": false,
+      "hardwareGPU": false
+    },
+    "transitions": [
+      {
+        "phase": 0,
+        "gameTime": 0,
+        "maxFrameMs": 1016.5999999999985
+      },
+      {
+        "phase": 1,
+        "gameTime": 21.311400000006106,
+        "maxFrameMs": 216.59999999999854
+      },
+      {
+        "phase": 2,
+        "gameTime": 89.53230000000931,
+        "maxFrameMs": 400
+      },
+      {
+        "phase": 3,
+        "gameTime": 454.0921000000833,
+        "maxFrameMs": 300
+      },
+      {
+        "phase": 4,
+        "gameTime": 514.8244000000751,
+        "maxFrameMs": 416.69999999995343
+      },
+      {
+        "phase": 5,
+        "gameTime": 849.4643999998057,
+        "maxFrameMs": 266.70000000006985
+      }
+    ],
+    "loading": {
+      "ms": 18077.59999999404,
+      "maxTaskMs": 620,
+      "over50ms": 30
+    },
+    "warmup": {
+      "ms": 4781.199999988079,
+      "compileMs": 504.80000001192093,
+      "heapBefore": 709817175,
+      "heapAfter": 525277421,
+      "viewmodels": 38,
+      "texturesQueued": 59,
+      "texturesRemaining": 0
+    },
+    "shots": 31,
+    "checkpointRetries": 1,
+    "observedFailures": [
+      {
+        "time": 682.5741999999507,
+        "phase": 4,
+        "reason": "감염자에게 쓰러졌습니다"
+      }
+    ]
+  },
+  "artifactDirectory": "/workspace/artifacts/v111-zombie-map",
+  "limits": [
+    "물리 GPU와 실제 휴대폰 성능은 측정하지 못했다.",
+    "높이 격자는 한 X/Z의 한 바닥을 나타내므로 상부 통로 아래는 닫힌 구조다.",
+    "이번에는 감염 구역 난이도의 전체 미션을 실행했으며 다른 세 난이도의 새 맵 완주 시간을 측정하지 않았다."
+  ]
+}
