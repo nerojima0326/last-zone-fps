@@ -1,0 +1,185 @@
+{
+  "version": 113,
+  "base": "a6ff5b1b0646a1be394f1a79af54779257a436d5",
+  "branch": "fix/zombie-mobile-loading-v113",
+  "recordedAt": "2026-11-30T10:59:10.330920+09:00",
+  "runtimeSourceHash": "c0d8820ad00111a9cf8bdd631b9a1440d12d5763be3103ecf910a0cd5e89d702",
+  "scope": "이번 변경 관련 검사 5개 신규 실행. 전체 66개 재실행이나 전체 미션 성능 측정은 아니다.",
+  "complete": true,
+  "commands": [
+    "CHECK_ONLY=check-zombie-loading.cjs CHECK_OUT=/workspace/artifacts/v113-zombie-loading/initial-check npm run check",
+    "CHECK_ONLY=check-clearance.cjs,check-mobile-scene.cjs,check-startup.cjs,check-zombie-mode.cjs CHECK_OUT=/workspace/artifacts/v113-zombie-loading/regressions npm run check"
+  ],
+  "checks": [
+    {
+      "name": "check-zombie-loading.cjs",
+      "command": "node tools/check-zombie-loading.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 67.5,
+      "reason": "",
+      "log": "/workspace/artifacts/v113-zombie-loading/initial-check/check-zombie-loading/console.log"
+    },
+    {
+      "name": "check-clearance.cjs",
+      "command": "node tools/check-clearance.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 8.3,
+      "reason": "",
+      "log": "/workspace/artifacts/v113-zombie-loading/regressions/check-clearance/console.log"
+    },
+    {
+      "name": "check-mobile-scene.cjs",
+      "command": "node tools/check-mobile-scene.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 134.4,
+      "reason": "",
+      "log": "/workspace/artifacts/v113-zombie-loading/regressions/check-mobile-scene/console.log"
+    },
+    {
+      "name": "check-startup.cjs",
+      "command": "node tools/check-startup.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 46.1,
+      "reason": "",
+      "log": "/workspace/artifacts/v113-zombie-loading/regressions/check-startup/console.log"
+    },
+    {
+      "name": "check-zombie-mode.cjs",
+      "command": "node tools/check-zombie-mode.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 109.4,
+      "reason": "",
+      "log": "/workspace/artifacts/v113-zombie-loading/regressions/check-zombie-mode/console.log"
+    }
+  ],
+  "before": {
+    "version": 112,
+    "expectedFailure": true,
+    "exposedBeforeReady": true,
+    "modulesBeforeReady": false,
+    "repeatedErrors": 9,
+    "evidence": "/workspace/artifacts/v113-zombie-loading/before.json",
+    "image": "/workspace/artifacts/v113-zombie-loading/before-mobile-844x390.jpg"
+  },
+  "cause": "entry.js가 Mode.modules와 스타일 준비 전에 G.ZombieMode를 공개하여 실제 메뉴 프레임의 menuCamera가 undefined.Map을 읽었다.",
+  "fixes": [
+    "코드·스타일을 같은 Promise.all에서 기다리고 완료된 모듈 목록을 연결한 다음 공개",
+    "미준비 모드의 메뉴 카메라는 안전하게 건너뜀",
+    "전송 실패 시 스타일·공개 객체를 정리하고 재선택 시 새 쿼리로 실패한 ES 모듈 캐시 분리"
+  ],
+  "loadingSubchecks": [
+    {
+      "name": "일반 첫 로딩에 좀비 파일 요청 없음",
+      "status": "통과"
+    },
+    {
+      "name": "모바일 지연 로딩 중 미완성 모드 공개·반복 오류 없음",
+      "status": "통과",
+      "detail": {
+        "frames": 71,
+        "error": "",
+        "exposed": false,
+        "mobile": true
+      }
+    },
+    {
+      "name": "로딩 중 일반 선택을 늦게 끝난 좀비 요청이 덮어쓰지 않음",
+      "status": "통과"
+    },
+    {
+      "name": "중복 로딩 요청은 같은 모드·화면·스타일을 재사용",
+      "status": "통과",
+      "detail": {
+        "same": true,
+        "menus": 1,
+        "huds": 1,
+        "styles": 1
+      }
+    },
+    {
+      "name": "느린 로딩 후 전용 맵·난이도·시작 버튼 정상",
+      "status": "통과"
+    },
+    {
+      "name": "스타일 지연 전에 제어 코드 10개 로딩 완료",
+      "status": "통과",
+      "detail": 10
+    },
+    {
+      "name": "코드가 먼저 도착해도 스타일 준비 전 모드 공개 없음",
+      "status": "통과",
+      "detail": {
+        "frames": 63,
+        "error": "",
+        "exposed": false,
+        "mobile": false
+      }
+    },
+    {
+      "name": "스타일 전송 실패 뒤 미완성 객체·화면·스타일 정리",
+      "status": "통과",
+      "detail": {
+        "global": false,
+        "menus": 0,
+        "styles": 0,
+        "error": ""
+      }
+    },
+    {
+      "name": "의존 JS 전송 실패도 프레임 오류 없이 다시 선택 가능",
+      "status": "통과",
+      "detail": {
+        "global": false,
+        "menus": 0,
+        "styles": 0,
+        "error": ""
+      }
+    },
+    {
+      "name": "실패 캐시와 분리한 주소로 재시도 성공·중복 화면 없음",
+      "status": "통과",
+      "detail": {
+        "mode": "battle",
+        "active": false,
+        "menus": 1,
+        "huds": 1,
+        "styles": 1,
+        "retries": 2
+      }
+    },
+    {
+      "name": "의도한 스타일·JS 전송 실패만 처리",
+      "status": "통과",
+      "detail": [
+        "Error: 좀비 화면 스타일을 불러오지 못했습니다\n    at css.onerror (http://127.0.0.1:34769/js/zombies/entry.js?v=113:3:236)",
+        "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:34769/js/zombies/quarantine-map.js?v=113&retry=1"
+      ]
+    }
+  ],
+  "expectedNetworkFailures": [
+    "Error: 좀비 화면 스타일을 불러오지 못했습니다\n    at css.onerror (http://127.0.0.1:34769/js/zombies/entry.js?v=113:3:236)",
+    "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:34769/js/zombies/quarantine-map.js?v=113&retry=1"
+  ],
+  "unexpectedErrors": [],
+  "captures": [
+    "/workspace/artifacts/v113-zombie-loading/initial-check/check-zombie-loading/zombies/slow-module-mobile-844x390.jpg",
+    "/workspace/artifacts/v113-zombie-loading/initial-check/check-zombie-loading/zombies/ready-mobile-844x390.jpg",
+    "/workspace/artifacts/v113-zombie-loading/initial-check/check-zombie-loading/zombies/slow-style-desktop-960x540.jpg",
+    "/workspace/artifacts/v113-zombie-loading/initial-check/check-zombie-loading/zombies/retry-ready-desktop-960x540.jpg"
+  ],
+  "clearanceLimits": {
+    "activeMm": 3,
+    "returnMm": 10,
+    "changed": false
+  },
+  "limitations": [
+    "모바일은 갤럭시 S24 FE Chrome 사용자 에이전트·터치·가로 화면 모사이며 실제 휴대폰 검증은 아니다.",
+    "검사 환경은 Chromium / SwiftShader이며 이번 수정은 FPS 개선이나 실기기 성능 측정 작업이 아니다."
+  ],
+  "artifacts": "/workspace/artifacts/v113-zombie-loading"
+}
