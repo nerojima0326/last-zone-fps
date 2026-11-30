@@ -821,7 +821,12 @@ G.prepareViewmodel = async root => {
   }finally{renderer.domElement.removeEventListener('webglcontextlost',release);release()}
 };
 // v109 일반 모드에는 좀비 코드·모델 요청을 추가하지 않는다.
-G.loadZombieMode = function () { return G.zombieReady || (G.zombieReady=import('./zombies/entry.js?v='+window.LZ_BUILD).then(m=>m.load()).catch(e=>{G.zombieReady=null;throw e})); };
+// v113 실패한 모듈 주소를 재사용하지 않고 다음 선택에서 새로 받는다.
+G.loadZombieMode = function () {
+  if(G.zombieReady)return G.zombieReady;
+  const query='?v='+window.LZ_BUILD+(G.zombieLoadRetry?'&retry='+G.zombieLoadRetry:'');
+  return G.zombieReady=import('./zombies/entry.js'+query).then(m=>m.load()).catch(e=>{G.zombieReady=null;G.zombieLoadRetry=(G.zombieLoadRetry||0)+1;throw e});
+};
 G.startGame = function (opts) {
   if(G.preparing)return G.startReady;
   if (G.GraphicsRecovery.isLost()) return Promise.resolve(false);

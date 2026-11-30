@@ -1,0 +1,471 @@
+{
+  "version": "114",
+  "scope": "좀비 시작 장비·낮은 품질 모델 비용 최적화, 병합 전 보고서 아님",
+  "baseCommit": "d45e5f455a7c9b5cccc09a0a45aa7094dbde4a32",
+  "branch": "perf/mobile-scene-v114",
+  "runtimeSourceHash": "87cc81bbccfb6ef93ffffaef446e0eab0533b9af1ad01883988c7fb2d064808f",
+  "environment": {
+    "renderer": "Chromium / SwiftShader 소프트웨어 GPU",
+    "viewport": [
+      892,
+      412
+    ],
+    "deviceScaleFactor": 2.625,
+    "renderResolution": "고정 67%",
+    "staticSamplesPerQuality": 3,
+    "hardwarePhone": false
+  },
+  "before": {
+    "artifact": "/workspace/artifacts/v114-optimization/zombie-before-final/bench.json",
+    "start": {
+      "loadingMs": 19954.300000000745,
+      "maxLoadingTaskMs": 1379,
+      "preparedModels": 38,
+      "retainedJsHeapBytes": 470287063,
+      "rendererResources": {
+        "geometries": 583,
+        "textures": 377
+      },
+      "textureAndRenderbufferEstimatedBytes": 308739228
+    },
+    "scenes": [
+      {
+        "quality": "potato",
+        "active": 42,
+        "renderMs": 1185.6666666672875,
+        "drawCalls": 132,
+        "triangles": 477669,
+        "zombieTriangles": 125979,
+        "canvas": [
+          2341,
+          1081
+        ],
+        "worldTarget": [
+          1568,
+          724
+        ]
+      },
+      {
+        "quality": "low",
+        "active": 42,
+        "renderMs": 3395.066666667039,
+        "drawCalls": 158,
+        "triangles": 865796,
+        "zombieTriangles": 125979,
+        "canvas": [
+          2341,
+          1081
+        ],
+        "worldTarget": [
+          1568,
+          724
+        ]
+      }
+    ]
+  },
+  "after": {
+    "artifact": "/workspace/artifacts/v114-optimization/zombie-release/bench.json",
+    "start": {
+      "loadingMs": 13741.599999999627,
+      "maxLoadingTaskMs": 1426,
+      "preparedModels": 11,
+      "retainedJsHeapBytes": 396094982,
+      "rendererResources": {
+        "geometries": 254,
+        "textures": 319
+      },
+      "textureAndRenderbufferEstimatedBytes": 305814004
+    },
+    "scenes": [
+      {
+        "quality": "potato",
+        "active": 42,
+        "renderMs": 1196.4333333335817,
+        "drawCalls": 134,
+        "triangles": 405669,
+        "zombieTriangles": 53979,
+        "canvas": [
+          2341,
+          1081
+        ],
+        "worldTarget": [
+          1568,
+          724
+        ]
+      },
+      {
+        "quality": "low",
+        "active": 42,
+        "renderMs": 3075.166666666046,
+        "drawCalls": 160,
+        "triangles": 793796,
+        "zombieTriangles": 53979,
+        "canvas": [
+          2341,
+          1081
+        ],
+        "worldTarget": [
+          1568,
+          724
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "name": "check-clearance.cjs",
+      "command": "node tools/check-clearance.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 8.5,
+      "reason": "",
+      "log": "/workspace/artifacts/v114-optimization/regressions/check-clearance/console.log"
+    },
+    {
+      "name": "check-graphics-recovery.cjs",
+      "command": "node tools/check-graphics-recovery.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 48.7,
+      "reason": "",
+      "log": "/workspace/artifacts/v114-optimization/regressions/check-graphics-recovery/console.log"
+    },
+    {
+      "name": "check-live-session.cjs",
+      "command": "node tools/check-live-session.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 126.2,
+      "reason": "",
+      "log": "/workspace/artifacts/v114-optimization/regressions/check-live-session/console.log"
+    },
+    {
+      "name": "check-mobile-scene.cjs",
+      "command": "node tools/check-mobile-scene.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 128.2,
+      "reason": "",
+      "log": "/workspace/artifacts/v114-optimization/regressions/check-mobile-scene/console.log"
+    },
+    {
+      "name": "check-native-reticle.cjs",
+      "command": "node tools/check-native-reticle.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 38.1,
+      "reason": "",
+      "log": "/workspace/artifacts/v114-optimization/regressions/check-native-reticle/console.log"
+    },
+    {
+      "name": "check-quality-performance.cjs",
+      "command": "node tools/check-quality-performance.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 59.2,
+      "reason": "",
+      "log": "/workspace/artifacts/v114-optimization/regressions/check-quality-performance/console.log"
+    },
+    {
+      "name": "check-render-prep.cjs",
+      "command": "node tools/check-render-prep.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 66,
+      "reason": "",
+      "log": "/workspace/artifacts/v114-optimization/regressions/check-render-prep/console.log"
+    },
+    {
+      "name": "check-zombie-ai.cjs",
+      "command": "node tools/check-zombie-ai.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 40.4,
+      "reason": "",
+      "log": "/workspace/artifacts/v114-optimization/final-model-checks/check-zombie-ai/console.log"
+    },
+    {
+      "name": "check-zombie-budget.cjs",
+      "command": "node tools/check-zombie-budget.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 75.4,
+      "reason": "",
+      "log": "/workspace/artifacts/v114-optimization/final-model-checks/check-zombie-budget/console.log"
+    },
+    {
+      "name": "check-zombie-loading.cjs",
+      "command": "node tools/check-zombie-loading.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 63.1,
+      "reason": "",
+      "log": "/workspace/artifacts/v114-optimization/regressions/check-zombie-loading/console.log"
+    },
+    {
+      "name": "check-zombie-mode.cjs",
+      "command": "node tools/check-zombie-mode.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 97.5,
+      "reason": "",
+      "log": "/workspace/artifacts/v114-optimization/final-model-checks/check-zombie-mode/console.log"
+    }
+  ],
+  "checkStage": "회귀 10종 실행 후 마지막 모델 셰이더 변경에 맞춰 AI·모드·신규 예산 검사 3종 재실행",
+  "clearance": {
+    "command": "THREE_DIR=node_modules/three node tools/check-clearance.cjs",
+    "status": "통과",
+    "activeLimitMm": 3,
+    "returnLimitMm": 10,
+    "cases": 180,
+    "frames": 32334,
+    "failures": 0,
+    "maxActiveMm": 0,
+    "maxReturnMm": 9.973789399778342
+  },
+  "budgetSubchecks": [
+    {
+      "name": "시작 장비·즉시 순환 칼만 준비하고 미선택 총은 만들지 않음",
+      "status": "통과",
+      "detail": {
+        "models": [
+          "ar7",
+          "g18",
+          "fists",
+          "throw",
+          "p92",
+          "knife_butterfly",
+          "knife_dagger",
+          "knife_combat",
+          "knife_karambit",
+          "knife_kunai",
+          "knife_machete"
+        ],
+        "warmupModels": 11
+      }
+    },
+    {
+      "name": "낮은 해상도에서 근접 적은 상세·작은 먼 적은 경량 모델",
+      "status": "통과",
+      "detail": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "높음 품질과 확대 조준의 상세 모델 유지",
+      "status": "통과",
+      "detail": {
+        "high": [
+          0,
+          0,
+          1
+        ],
+        "zoom": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "레이트레이싱 선택 시 기존 거리 LOD 유지",
+      "status": "통과",
+      "detail": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "표시 모델을 바꿔도 머리·몸·팔다리 명중 위치 유지",
+      "status": "통과"
+    },
+    {
+      "name": "픽셀 경계에서 모델이 번갈아 깜빡이지 않음",
+      "status": "통과",
+      "detail": [
+        1,
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "거리 경계를 오가도 근접·원거리 모델의 여유 구간 유지",
+      "status": "통과",
+      "detail": {
+        "near": [
+          0,
+          0,
+          1,
+          1,
+          0
+        ],
+        "far": [
+          1,
+          2,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "name": "가까운 경량 모델도 GPU에서 중간 동작을 보간",
+      "status": "통과",
+      "detail": {
+        "flag": 1,
+        "coarseChanged": 0,
+        "smoothChanged": 482
+      }
+    },
+    {
+      "name": "새 총을 선택하면 실제 GPU 준비 후 플레이 재개",
+      "status": "통과",
+      "detail": {
+        "resumed": true,
+        "prepared": true,
+        "compiled": 1,
+        "reused": true,
+        "model": true,
+        "inventory": true,
+        "count": 12
+      }
+    },
+    {
+      "name": "이미 준비한 장비를 다시 컴파일하지 않고 보급·저장 가능",
+      "status": "통과",
+      "detail": {
+        "resumed": true,
+        "prepared": true,
+        "compiled": 1,
+        "reused": true,
+        "model": true,
+        "inventory": true,
+        "count": 12
+      }
+    },
+    {
+      "name": "새 페이지에서 계속할 때 저장된 총을 첫 화면 전에 준비",
+      "status": "통과",
+      "detail": {
+        "ok": true,
+        "inventory": true,
+        "model": true,
+        "prepared": true,
+        "count": 12,
+        "phase": 0
+      }
+    }
+  ],
+  "live": {
+    "runtimeSourceHash": "87cc81bbccfb6ef93ffffaef446e0eab0533b9af1ad01883988c7fb2d064808f",
+    "scenario": "40마리 이상을 보충하는 방어 부하",
+    "quality": "potato",
+    "mobile": true,
+    "deviceScaleFactor": 2.625,
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "partial": true,
+    "complete": false,
+    "gameSeconds": 60.32299999999869,
+    "wallSeconds": 74.30084975,
+    "FPS": 0.9691392358126446,
+    "p99ms": 2966.5999999999985,
+    "over50ms": 66,
+    "peakHeap": 458825522,
+    "peakRendererRSS": 1379516416,
+    "peakGpuRSS": 1342328832,
+    "minActive": 40,
+    "maxActive": 44,
+    "framesAt40Ratio": 1,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "performanceTargets": {
+      "FPS": 60,
+      "p99ms": 33,
+      "over50ms": 0,
+      "meets": false,
+      "hardwareGPU": false
+    },
+    "resolution": {
+      "scale": 0.35,
+      "percent": 35,
+      "mode": "자동",
+      "rendererPixelRatio": 1.42201540436457,
+      "composerPixelRatio": 0.4977053915275995
+    },
+    "loading": {
+      "ms": 12698.900000000373,
+      "maxTaskMs": 1065,
+      "over50ms": 10
+    },
+    "warmup": {
+      "ms": 5810,
+      "compileMs": 554.4000000003725,
+      "heapBefore": 431605563,
+      "heapAfter": 445230879,
+      "viewmodels": 11,
+      "texturesQueued": 59,
+      "texturesRemaining": 0
+    },
+    "status": "부분 실행·런타임 검사 통과, 프레임 목표 미달",
+    "checkpointRetries": 0,
+    "pausedAtEnd": false,
+    "artifact": "/workspace/artifacts/v114-optimization/mobile-live.json"
+  },
+  "screenshots": [
+    {
+      "quality": "potato",
+      "before": "/workspace/artifacts/v114-optimization/zombie-before-final/horde-potato.jpg",
+      "after": "/workspace/artifacts/v114-optimization/zombie-release/horde-potato.jpg"
+    },
+    {
+      "quality": "low",
+      "before": "/workspace/artifacts/v114-optimization/zombie-before-final/horde-low.jpg",
+      "after": "/workspace/artifacts/v114-optimization/zombie-release/horde-low.jpg"
+    }
+  ],
+  "excludedMeasurements": [
+    {
+      "path": "/workspace/artifacts/v114-optimization/zombie-before-tool-failure.log",
+      "reason": "계측 콜백 직렬화 실패, fixture 정리 경로 수정"
+    },
+    {
+      "paths": [
+        "zombie-before",
+        "zombie-after",
+        "normal-before",
+        "foliage-paired",
+        "foliage-fixed"
+      ],
+      "reason": "초기 계측은 남은 전용 브라우저 경합 또는 변한 인스턴스 수의 영향이 있어 최종 속도 비교에서 제외"
+    },
+    {
+      "path": "/workspace/artifacts/v114-optimization/budget-check/results.json",
+      "reason": "검사 코드 재접속 대기에서 G 정의 전 접근, window.G?.VM으로 고친 뒤 재검사 통과"
+    },
+    {
+      "paths": [
+        "zombie-before-clean",
+        "zombie-after-clean",
+        "zombie-after-final"
+      ],
+      "reason": "정리 후 중간 코드 측정. 최종 애니메이션 보간 코드는 zombie-release 결과를 사용"
+    },
+    {
+      "path": "/workspace/artifacts/v114-optimization/foliage-fixed-clean/bench.json",
+      "reason": "같은 인스턴스와 픽셀로 재측정해도 이득이 일관되지 않아 나뭇잎 제출 순서 변경은 채택하지 않음"
+    }
+  ],
+  "limits": [
+    "전체 67개 검사와 전체 미션은 이번 작업에서 재실행하지 않음",
+    "실제 S24 FE·하드웨어 GPU FPS 미측정",
+    "정적 렌더링 시간 이득은 반복 측정에서 일관되지 않으며 FPS 향상으로 환산하지 않음",
+    "메모리 비교는 새 게임 시작 후 강제 GC한 JS 힙이며 GPU 추정에는 정점 버퍼·전체 VRAM이 포함되지 않음",
+    "선택하지 않았던 총의 준비 비용은 장비 선택 화면으로 이동, 반복 선택은 캐시 재사용"
+  ]
+}

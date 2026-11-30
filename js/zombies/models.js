@@ -13,7 +13,7 @@ function skin(material,meta,palette,lod){
   const blendAt=frame=>['x','y',...(far?[]:['z','w'])].map(axis=>'zBone(skinIndex.'+axis+',c.x+'+frame+')*weights.'+axis).join('+');
   shader.vertexShader=`uniform float zClock;uniform sampler2D zPalette;uniform vec2 zSize;uniform mat4 zBind;uniform mat4 zInverse;attribute vec4 skinIndex;attribute vec4 skinWeight;attribute vec4 zClip;attribute vec4 zPrev;attribute vec4 zState;varying vec3 zVisual;
   mat4 zBone(float b,float f){float x=b*4.0;float y=(f+.5)/zSize.y;return mat4(texture2D(zPalette,vec2((x+.5)/zSize.x,y)),texture2D(zPalette,vec2((x+1.5)/zSize.x,y)),texture2D(zPalette,vec2((x+2.5)/zSize.x,y)),texture2D(zPalette,vec2((x+3.5)/zSize.x,y)));}
-  mat4 zPose(vec4 c){float n=abs(c.y)-1.0;float t=max(0.0,zClock-c.z)*c.w*20.0;float f=c.y>0.0?mod(t,n):min(t,n);float a=floor(f);${far?'a=floor(a*.5)*2.0;':''}float b=min(a+1.0,n);vec4 weights=skinWeight/max(dot(skinWeight,vec4(1.0)),.0001);mat4 one=${blendAt('a')};${far?'return one;':`mat4 two=${blendAt('b')};return one*(1.0-fract(f))+two*fract(f);`}}
+  mat4 zPose(vec4 c){float n=abs(c.y)-1.0;float t=max(0.0,zClock-c.z)*c.w*20.0;float f=c.y>0.0?mod(t,n):min(t,n);float a=floor(f);${far?'if(zState.w<.5)a=floor(a*.5)*2.0;':''}float b=min(a+1.0,n);vec4 weights=skinWeight/max(dot(skinWeight,vec4(1.0)),.0001);mat4 one=${blendAt('a')};${far?'if(zState.w<.5)return one;':''}mat4 two=${blendAt('b')};return one*(1.0-fract(f))+two*fract(f);}
   \n`+shader.vertexShader;
   shader.vertexShader=shader.vertexShader.replace('#include <skinbase_vertex>','mat4 zSkin=zPose(zClip);float blend=clamp((zClock-zState.x)/.18,0.0,1.0);if(blend<1.0)zSkin=zPose(zPrev)*(1.0-blend)+zSkin*blend;mat4 zTransform=zInverse*zSkin*zBind;zVisual=vec3(zState.y,zState.z,0.0);');
   shader.vertexShader=shader.vertexShader.replace('#include <skinnormal_vertex>','objectNormal=mat3(zTransform)*objectNormal;');
@@ -23,7 +23,7 @@ function skin(material,meta,palette,lod){
   shader.fragmentShader=shader.fragmentShader.replace('#include <alphatest_fragment>','#include <alphatest_fragment>\nif(fract(dot(floor(gl_FragCoord.xy),vec2(.754877,.56984)))>zVisual.x)discard;');
   shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(zVisual.y>5.5)totalEmissiveRadiance+=vec3(.1,.9,.55)*zVisual.z*1.3;');
  };
- m.customProgramCacheKey=()=>`z109-${meta.bones}-${far?2:0}`;return m;
+ m.customProgramCacheKey=()=>`z114-${meta.bones}-${far?2:0}`;return m;
 }
 export const Models={
  root:new T.Group(),loaded:false,groups,assets,
@@ -39,7 +39,7 @@ export const Models={
    for(let lod=0;lod<3;lod++){
     const gltf=await loader.loadAsync(new URL(`infected-${variant}-lod${lod}.glb${query}`,base).href);gltf.scene.updateMatrixWorld(true);let source;gltf.scene.traverse(o=>{if(o.isSkinnedMesh)source=o});if(!source)throw Error('좀비 뼈대가 없습니다');
     if(lod&&assets[variant].map){source.material.map?.dispose();source.material.map=assets[variant].map}else assets[variant].map=source.material.map;
-    // v109 먼 감염자는 영향 뼈대 두 개와 10Hz 자세로 조회량을 줄인다.
+    // v114 먼 감염자는 두 뼈대로 조회하고 가까운 경량 모델은 동작 보간을 유지한다.
     if(lod===2){const geo=source.geometry,weights=geo.attributes.skinWeight,joints=geo.attributes.skinIndex,n=weights.count,w=new Float32Array(n*4),j=new Uint16Array(n*4),values=new Float32Array(4),indices=new Uint16Array(4);for(let i=0;i<n;i++){for(let k=0;k<4;k++){values[k]=weights['get'+'XYZW'[k]](i);indices[k]=joints['get'+'XYZW'[k]](i)}let a=0,b=1;if(values[b]>values[a])[a,b]=[b,a];for(let k=2;k<4;k++)if(values[k]>values[a]){b=a;a=k}else if(values[k]>values[b])b=k;const total=values[a]+values[b]||1;w[i*4]=values[a]/total;w[i*4+1]=values[b]/total;j[i*4]=indices[a];j[i*4+1]=indices[b];}geo.setAttribute('skinWeight',new T.BufferAttribute(w,4));geo.setAttribute('skinIndex',new T.BufferAttribute(j,4));}
     const geometry=source.geometry,material=skin(source.material,meta,palette,lod),mesh=new T.InstancedMesh(geometry,material,capacity);
     for(const key of ['zClip','zPrev','zState'])geometry.setAttribute(key,new T.InstancedBufferAttribute(new Float32Array(capacity*4),4).setUsage(T.DynamicDrawUsage));
@@ -63,10 +63,14 @@ export const Models={
  syncContacts(actors,time){clock.value=time;for(const a of actors)if(a.alive&&a.z?.visible)this.contacts(a,a.z.contacts)},
  update(actors,time){
   clock.value=time;G.camera.updateMatrixWorld();cameraMatrix.multiplyMatrices(G.camera.projectionMatrix,G.camera.matrixWorldInverse);frustum.setFromProjectionMatrix(cameraMatrix);for(const b of groups)b.n=0;
+  // v114 낮은 품질의 작은 감염자는 실제 장면 픽셀에 맞추되 근접·조준은 유지한다.
+  const zoom=Math.max(1,G.lodZoom||1),pixelLOD=(G.quality==='potato'||G.quality==='low')&&zoom<=1.05&&!G.RT?.active(),screenHeight=G.composerRT()?.height||G.renderer.domElement.height,projection=G.camera.projectionMatrix.elements[5];
   for(const a of actors){if(!a.zombie||!a.z?.visible)continue;const z=a.z,age=time-a.deathTime;if(!a.alive&&(age>7||z.fadeAt!==undefined&&time-z.fadeAt>.5)){z.visible=false;continue}
-   const d=G.camera.position.distanceTo(a.pos);sphere.center.copy(a.pos);sphere.center.y+=.85*z.scale;sphere.radius=1.65*z.scale;if(d>165||!frustum.intersectsSphere(sphere))continue;const effective=d/Math.max(1,G.lodZoom||1),lod=effective<14?0:effective<38?1:2,b=groups[z.variant*3+lod];if(b.n>=capacity)continue;const n=b.n++,scale=1.8/b.meta.height*z.scale;
+   const d=G.camera.position.distanceTo(a.pos);sphere.center.copy(a.pos);sphere.center.y+=.85*z.scale;sphere.radius=1.65*z.scale;if(d>165||!frustum.intersectsSphere(sphere))continue;const effective=d/zoom;let lod=effective<14?0:effective<38?1:2;
+   if(pixelLOD){const previous=z.renderLod??lod,pixels=1.8*z.scale*screenHeight*projection/(2*Math.max(.01,d));if(lod===0&&d>(previous===0?8.8:8)&&pixels<(previous===0?100:115))lod=1;if(lod===1&&d>(previous===2?16:18)&&pixels<(previous===2?48:40))lod=2;}
+   z.renderLod=lod;const b=groups[z.variant*3+lod];if(b.n>=capacity)continue;const n=b.n++,scale=1.8/b.meta.height*z.scale;
    rot.setFromAxisAngle(up,a.yaw+Math.PI);scl.setScalar(scale);v.copy(a.pos);v.y-=b.meta.minY*scale;tmp.compose(v,rot,scl).multiply(b.matrix);b.mesh.setMatrixAt(n,tmp);
-   b.mesh.geometry.attributes.zClip.setXYZW(n,...z.current);b.mesh.geometry.attributes.zPrev.setXYZW(n,...z.previous);b.mesh.geometry.attributes.zState.setXYZW(n,z.transition,a.alive?Math.min(1,(time-z.spawnAt)/.5):z.fadeAt!==undefined?Math.max(0,1-(time-z.fadeAt)/.5):Math.min(1,(7-age)/2),z.typeIndex,0);
+   b.mesh.geometry.attributes.zClip.setXYZW(n,...z.current);b.mesh.geometry.attributes.zPrev.setXYZW(n,...z.previous);b.mesh.geometry.attributes.zState.setXYZW(n,z.transition,a.alive?Math.min(1,(time-z.spawnAt)/.5):z.fadeAt!==undefined?Math.max(0,1-(time-z.fadeAt)/.5):Math.min(1,(7-age)/2),z.typeIndex,lod===2&&effective<38?1:0);
 
   }
   for(const b of groups){b.mesh.count=b.n;if(!b.n)continue;b.mesh.instanceMatrix.needsUpdate=true;for(const key of ['zClip','zPrev','zState'])b.mesh.geometry.attributes[key].needsUpdate=true;}

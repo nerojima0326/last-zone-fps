@@ -12,11 +12,19 @@ export const Mode={
  refreshMenu(){const earned=read('lz_zombie_achievements');document.getElementById('zCareer').textContent=Object.entries({escape:'첫 탈출',oneWeapon:'한 자루의 생존',noRetry:'한 번의 기회',doomsday:'최후의 날 생존자'}).map(([key,label])=>(earned[key]?'■ ':'□ ')+label).join(' · ');const id=document.getElementById('zDifficulty').value,descriptions={survivor:'느린 감염자 · 넉넉한 탄약 · 잦은 체크포인트 · 자동 부활',infected:'기본 전투와 보급 균형 · 목표마다 체크포인트',nightmare:'빠른 무리 · 잦은 특수 감염자 · 제한된 탄약',doomsday:'체크포인트 3개 · 자동 회복 없음 · 특수 동시 출현 · 전용 업적'};document.getElementById('zDiffNote').textContent=descriptions[id];const save=read(SAVE)[id],record=read(RECORDS)[id],c=document.getElementById('zContinue');c.disabled=!save;c.checked=!!save&&!!G.UI.opts.zContinue;G.UI.opts.zContinue=c.checked;document.getElementById('zBest').textContent=(save?'저장: '+this.modules.STAGES[save.phase]?.title+' · ':'')+(record?.lastCompleted>=0&&record.lastCompleted<6?'완료: '+this.modules.STAGES[record.lastCompleted].title+' · ':'')+(Number.isFinite(record?.time)?'최고 기록 '+Math.floor(record.time/60)+'분 '+Math.round(record.time%60)+'초':'아직 탈출 기록이 없습니다');},
  // v110 선택 시 전용 단지를 준비하고 일반 선택 시 원래 섬을 복원한다.
  async menu(on){this.menuRequested=on;const button=document.getElementById('startBtn'),tag=document.querySelector('.menu-head .tag');this.battleTag||=tag.textContent;button.disabled=on;button.textContent=on?'전용 맵 준비 중...':'게임 시작';document.getElementById('menu').classList.toggle('zombie-menu',on);tag.textContent=on?'좀비 미션 · 백야 검역단지':this.battleTag;try{if(on){await this.modules.Map.enter();if(this.menuRequested!==on)return;this.refreshMenu()}else{this.modules.Map.leave();if(G.Game.state==='menu')G.World.setTimeOfDay(G.UI.opts.tod);}document.querySelector('.menu-body').animate([{opacity:.45,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:280})}catch(error){console.error(error);G.UI.toast('전용 맵 준비 실패 · 미션 시작을 눌러 다시 시도하세요')}finally{if(this.menuRequested===on){button.disabled=false;button.textContent=on?'미션 시작':'게임 시작'}}},
- menuCamera(dt){if(this.modules.Map.active)this.modules.Map.menuCamera(dt)},
+ // v113 로딩 도중이거나 초기화가 중단된 모드는 메뉴 카메라에서 건너뛴다.
+ menuCamera(dt){const map=this.modules?.Map;if(map?.active)map.menuCamera(dt)},
  async prepare(o){
   this.options=o;await this.modules.Map.enter();this.modules.Nav.configure(this.modules.Map.navConfig);await this.modules.Models.load();await this.modules.Nav.build();await this.modules.Scene.load();await this.modules.Sound.load();this.route=this.modules.layout(this.modules.Nav);
-  document.getElementById('loadText').textContent='총기·칼·손을 나누어 준비하는 중...';
-  for(const id of [...G.GUN_IDS,...G.Knives.ids]){const model=G.VM.ensure(id);if(model)await G.RenderPrep.prepare(model.root);await G.RenderPrep.turn()}
+  document.getElementById('loadText').textContent='시작 장비와 저장된 장비를 준비하는 중...';
+  // v114 즉시 순환하는 칼은 유지하고 쓰지 않는 총은 장비 선택 때 준비한다.
+  const ids=new Set(['ar7','p92',...G.Knives.ids]),difficulty=this.modules.DIFFICULTIES[o.zDifficulty]?o.zDifficulty:'infected',saved=o.zContinue?read(SAVE)[difficulty]:null;
+  if(this.validSave(saved,difficulty))for(const w of Object.values(saved.inventory.weapons))if(w&&G.WEAPONS[w.id])ids.add(w.id);
+  await this.prepareViewmodels(ids);
+ },
+ async prepareViewmodels(ids){
+  this.preparedViewmodels||=new WeakMap();const epoch=G.GraphicsRecovery.epoch;
+  for(const id of new Set(ids)){const model=G.VM.ensure(id);if(!model||this.preparedViewmodels.get(model.root)===epoch)continue;await G.RenderPrep.prepare(model.root);this.preparedViewmodels.set(model.root,epoch);await G.RenderPrep.turn()}
  },
  start(o){
   const game=G.Game;game.zombie=true;
@@ -39,7 +47,7 @@ export const Mode={
   if(this.difficulty.checkpoints.includes(n)&&!restored)this.saveCheckpoint();
  },
  snapshot(){const a=G.Game.player,inventory={};for(const key of ['weapons','ammo','meds','throwables','scopes','attachmentBag','cur','knife','vest','helmet','bag','hp'])inventory[key]=copy(a[key]);return{schema:111,mission:'whiteout-quarantine-expanded',difficulty:this.difficultyId,phase:this.phase,phaseStart:this.phaseStart,time:this.time,flags:copy(this.flags),uses:copy(this.uses),inventory,sceneState:{barricadeHp:this.scene.barricadeHp},position:a.pos.toArray(),yaw:a.yaw,stats:copy(this.stats),history:copy(this.history)}} ,
- validSave(s){return s?.schema===111&&s.mission==='whiteout-quarantine-expanded'&&Number.isInteger(s.phase)&&s.phase>=0&&s.phase<6&&Number.isFinite(s.time)&&s.time>=0&&s.time<20000&&s.position?.length===3&&s.position.every(Number.isFinite)&&s.inventory?.weapons&&s.flags?.fuel?.length===2&&s.stats?.phaseTimes&&s.difficulty===this.difficultyId},
+ validSave(s,difficulty=this.difficultyId){return s?.schema===111&&s.mission==='whiteout-quarantine-expanded'&&Number.isInteger(s.phase)&&s.phase>=0&&s.phase<6&&Number.isFinite(s.time)&&s.time>=0&&s.time<20000&&s.position?.length===3&&s.position.every(Number.isFinite)&&s.inventory?.weapons&&s.flags?.fuel?.length===2&&s.stats?.phaseTimes&&s.difficulty===difficulty},
  saveCheckpoint(){this.checkpoint=this.snapshot();const saves=read(SAVE);saves[this.difficultyId]=this.checkpoint;write(SAVE,saves);this.modules.HUD.checkpoint('체크포인트 저장 · '+this.modules.STAGES[this.phase].title)},
  restore(saved,continuing=false){
   if(!this.validSave(saved))return false;const total=this.stats?.retries||0,elapsed=this.time;this.checkpoint=copy(saved);this.time=continuing?saved.time:Math.max(elapsed,saved.time);this.phase=saved.phase;this.phaseStart=this.time;this.phaseKills=0;this.flags=copy(saved.flags);this.uses=copy(saved.uses);this.stats=copy(saved.stats);this.stats.retries=Math.max(total,this.stats.retries)+(continuing?1:1);this.history=copy(saved.history||[]);this.history.push({event:'retry',time:this.time,phase:this.phase});this.carry=null;this.grabbed=null;this.knockState=null;this.hold=null;this.deadAt=null;this.finished=false;this.explosions=[];this.hitShots.clear();
