@@ -59,7 +59,8 @@ export const Scene={root:new T.Group(),batches:new Map(),colliders:[],sectors:ne
   if(this.car&&this.car.box!==this.carBox){this.nav.invalidate(this.carBox);this.nav.invalidate(this.car.box);this.carBox=this.car.box;}
   for(let n=0;n<3&&this.queue.length;n++){const p=this.queue.shift(),x=p.anchor.x+p.offset[0],z=p.anchor.z+p.offset[1],v=new T.Vector3(x,this.nav.height(x,z),z);this.add(p.kind,v,p.yaw||0,p.size||1);if(p.kind==='barrier')this.box(v,3.1*(p.size||1),.65*(p.size||1),.96*(p.size||1));}
   const m=this.mode;
-  if(m.phase===5&&m.flags.evacStarted){const left=m.difficulty.evac-(m.time-m.flags.evacStarted);if(left<20)this.flyHeli(Math.max(0,Math.min(1,(20-left)/20)),dt)}
+  // v115 0초에 요청한 구조 신호도 대기 시간에 포함한다.
+  if(m.phase===5&&m.flags.evacStarted!==undefined){const left=m.difficulty.evac-(m.time-m.flags.evacStarted);if(left<20)this.flyHeli(Math.max(0,Math.min(1,(20-left)/20)),dt)}
   for(const wreck of this.wrecks||[])if(Math.random()<dt*3){vec.copy(wreck.pos).add(new T.Vector3(0,.8,-1));G.Vehicles.flame(vec,.7)}
   this.updateLights();this.flush();
  },
