@@ -324,7 +324,8 @@ const Vh = G.Vehicles = {
     this.unblock(v);
     v.driver = a; v.claim = null; P.vehicle = v;
     G.VehicleCabin.enter(P,v);
-    P.reload = null; P.autoReload = null; P.heal = null; P.ads = 0; P.scopeView = 0; P.lean = 0; a.leanX = 0; if (P.abortThrow) P.abortThrow(); else P.throwSt = null; P.cycleT = -1;
+    if(P.cancelReload)P.cancelReload(true);else {P.reload=null;P.autoReload=null;} // v116 탑승 때 장전 복귀·사격 예약도 해제
+    P.heal = null; P.ads = 0; P.scopeView = 0; P.lean = 0; a.leanX = 0; if (P.abortThrow) P.abortThrow(); else P.throwSt = null; P.cycleT = -1;
     a.crouch = false; a.prone = false;
     P.orbitYaw = v.yaw; P.orbitPitch = -0.22;
     G.VM.set(null);

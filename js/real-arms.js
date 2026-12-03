@@ -209,7 +209,7 @@ const R = G.RealArms = {
     // 복귀 중에는 이 총의 실제 받침점에 가까워질수록 쥔 자세로 돌아간다.
     const supporting=A.L?.contactMode==='support'||expanded&&A.L?.contactMode==='coverReach';
     const left=supporting?(expanded?(1-U.smoothstep(.012,.085,A.L.cur.distanceTo(m.fore)))*(1-(A.L.coverBlend||0)):1):0;
-    const right=A.R?.contactMode==='grip'?(expanded?1-U.smoothstep(.012,.075,A.R.cur.distanceTo(m.grip)):1):0;
+    const right=A.R?.contactMode==='grip'?(expanded||s.cancelRecovery?1-U.smoothstep(.012,.075,A.R.cur.distanceTo(m.grip)):1):0; // v116 취소한 오른손도 잡는 위치까지 부드럽게 복귀
     G.HandContact?.apply(vm.cur, this.copy, m.gun.matrixWorld, {
       L:left,R:right
     }, { reload: s.reload, proceduralArms: A, recoveryGap: s.recoveryGap, handReference:expanded?this.contactReference:null });

@@ -494,7 +494,7 @@ function armEnvelopes(gun) {
 function fitWristContact(point,normal,fingers,anchor,side,boxes) {
   const q=new THREE.Quaternion().setFromRotationMatrix(basis(new V3(...fingers),new V3(...normal)));
   const offset=anchor.clone().multiplyScalar(HAND_S).applyQuaternion(q),wrist=new V3(),candidate=new V3(),best=point.clone();let score=Infinity;
-  for(let x=0;x<=6;x++)for(let y=0;y<=6;y++){
+  for(let x=0;x<=8;x++)for(let y=0;y<=6;y++){ // v116 넓은 총몸도 손목 여유를 확보하도록 옆 방향 탐색을 10mm 확장
     candidate.copy(point).add(new V3(side*x*0.005,-y*0.005,0));wrist.copy(candidate).sub(offset);
     let overlap=0;for(const b of boxes)overlap=Math.max(overlap,0.037-b.distanceToPoint(wrist));
     const cost=overlap*10+Math.hypot(x,y)*0.005;
@@ -818,6 +818,28 @@ const Guns = G.Guns = {
   // Freeze the original empty state for the entire reload, including every shell cycle.
   reloadFactor(empty) { return empty ? 1.1 : 1; },
   reloadDuration(id,empty) { return G.WEAPONS[id].reload*this.reloadFactor(empty); },
+  // v116 취소한 손은 작동부를 다시 조작하지 않고 총몸 바깥·아래를 거쳐 받침점으로 돌아온다.
+  recoverReload(m,s) {
+    if(!s.cancelRecovery)return;
+    if(!m.cancelArms)m.cancelArms=[m.armL,m.armR].map(()=>({from:new V3(),q:new THREE.Quaternion(),endQ:new THREE.Quaternion(),normal:new V3(),fingers:new V3(),turn:new THREE.Quaternion()}));
+    const k=s.recoveryProgress;
+    for(const [i,arm]of [m.armL,m.armR].entries()){
+      const c=m.cancelArms[i],goal=i?m.grip:m.fore,anchor=i?GRIP_CONTACT:PALM_CONTACT;
+      if(m.cancelSerial!==s.recoverySerial){
+        c.q.copy(arm.handQ);c.from.copy(anchor).multiplyScalar(HAND_S).applyQuaternion(c.q).add(arm.bW.position);
+        c.curl=arm.curl;c.thumb=arm.thumb;c.trig=arm.trig;c.mode=arm.contactMode;
+        c.normal.fromArray(i?[-1,.06,0]:m.supportN);c.fingers.fromArray(i?[0,.88,-.48]:m.supportF);
+        if(m.holdHandQ)c.endQ.copy(m.holdHandQ[i]);else c.endQ.setFromRotationMatrix(basis(c.fingers,c.normal));
+      }
+      c.turn.copy(c.q).slerp(c.endQ,k);
+      arm.palmRef=arm.palmTarget.copy(HAND_Z).applyQuaternion(c.turn);arm.fingerRef=arm.fingerTarget.copy(HAND_Y).applyQuaternion(c.turn);
+      arm.contactMode=i?'grip':k<.35&&c.mode==='magazine'?'magazine':'reach';arm.reachRef=null;arm.contactLock=0;
+      arm.curlT=U.lerp(c.curl,i?.9:.76,k);arm.thumbT=U.lerp(c.thumb,i?.65:.45,k);arm.trigT=U.lerp(c.trig,i?(s.reloadCancel?.fire?.7:.12):.7,k);
+      const arc=Math.sin(Math.PI*k)*U.clamp(c.from.distanceTo(goal)/.12,0,1);
+      arm.tgt.copy(c.from).lerp(goal,k).add(_clearPoint.set((i?1:-1)*.09*arc,-.075*arc,.035*arc));
+    }
+    m.cancelSerial=s.recoverySerial;
+  },
   // 소리도 손·부품과 같은 정규화 시각을 사용한다. 한 프레임에 여러 사건을 지나도 모두 재생한다.
   reloadEvents(id, empty, phase, port) {
     const def = G.WEAPONS[id], m = G.VM.models[id], st = rstyle(id);
@@ -1675,15 +1697,21 @@ const VM = G.VM = {
       this.camRY = -0.012 * this.camE * (1 - a) + S.ry[0] * 0.15;
       this.camRZ = 0.018 * this.camE * (1 - a) + S.rz[0] * 0.25;
       // 팔 IK (손은 부드럽게 따라간다)
+      Guns.recoverReload(m,s);
       const k = m.snap || s.poseRecovery ? 1 : 1 - Math.exp(-dt * 30);
       for (const arm of [m.armL, m.armR]) {
         // 짧은 복귀 곡선에서는 손목·손가락의 추가 지연이 총몸을 가로지르므로 접촉 목표를 그대로 따른다.
         // 신규 총기의 장전 마무리는 현재 손목 보간을 이어 갑작스러운 초기화를 막는다.
-        if(s.poseRecovery&&(!G.ExpandedMotion?.has(m.id)||(s.reload?.p||0)<.94)){arm.handReady=false;arm.curl=arm.curlT;arm.thumb=arm.thumbT;arm.trig=arm.trigT;}
+        if(s.poseRecovery&&(s.cancelRecovery||!G.ExpandedMotion?.has(m.id)||(s.reload?.p||0)<.94)){arm.handReady=false;arm.curl=arm.curlT;arm.thumb=arm.thumbT;arm.trig=arm.trigT;}
         if(m.snap){arm.handReady=false;arm.bendReady=false;arm.framesReady=false;arm.swivelVelocity=0;arm.foreTwist=0;arm.foreTwistVelocity=0;arm.shoulderShift.set(0,0,0);arm.shoulderVelocity.set(0,0,0);arm.curl=arm.curlT;arm.thumb=arm.thumbT;arm.trig=arm.trigT;}
         arm.motionWeight=s.reload?1:0;
         const follow=k+(1-k)*(arm.contactLock || 0);
         arm.cur.lerp(arm.tgt, follow); solveArm(arm, dt);
+      }
+      // v116 손목 제한이 반영된 실제 받침 자세를 취소 복귀의 도착 회전으로 보존한다.
+      if(!s.reload&&s.pumpP<0&&s.cycleP<0){
+        if(!m.holdHandQ)m.holdHandQ=[new THREE.Quaternion(),new THREE.Quaternion()];
+        m.holdHandQ[0].copy(m.armL.handQ);m.holdHandQ[1].copy(m.armR.handQ);
       }
       m.snap = false;
       this.syncContactParts(m,s);

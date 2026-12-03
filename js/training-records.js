@@ -18,7 +18,7 @@ const R=G.TrainingRecords={
     if(G.Player.throwSt){this.notice='투척 동작을 끝낸 뒤 시작하세요.';this.render();return false}
     const ground=G.World.ground(target.root.position.x,target.root.position.z+distance,G.World.range.y+5,.3,.6);
     a.pos.set(target.root.position.x,ground,target.root.position.z+distance);a.vel.set(0,0,0);a.yaw=0;a.pitch=0;
-    a.crouch=a.prone=false;a.onGround=true;a.hspeed=0;G.Player.reload=null;G.Player.autoReload=null;G.Player.sw=null;G.Player.raise=1;G.Player.ads=0;
+    a.crouch=a.prone=false;a.onGround=true;a.hspeed=0;G.Player.cancelReload(true);G.Player.sw=null;G.Player.raise=1;G.Player.ads=0; // v116 이전 장전의 예약 사격 해제
     G.Player.sprinting=false;G.Player.camKick=G.Player.bloom=G.Player.recoilAcc=0;G.Player.cycleT=G.Player.pumpT=-1;G.Player.nextFire=G.Player.time;
     G.VM.sprint=G.VM.kick=G.VM.kickV=0;G.VM.sway.x=G.VM.sway.y=0;G.PoseRecovery?.reset();G.WeaponMotion?.reset(G.VM);G.Ballistics.reset();
     inst.mag=G.Attachments?.capacity(inst,G.WEAPONS[inst.id])||G.WEAPONS[inst.id].mag;

@@ -113,7 +113,7 @@ const M=G.ExpandedMotion={
   const key=magazine?d[r.empty?'empty':'tactical']:r.phase==='start'?'shellStart':r.phase==='end'?'shellEnd':'shellLoad',clip=data.clips[key];if(!clip||magazine&&!S)return false;
   const p=U.clamp(magazine?r.p:r.phase==='load'?r.shellP:r.pp,0,1),t=magazine?this.time(S,p):p;
   sample(clip,t,A);sample(clip,0,B);sample(clip,1,C);
-  const recovery=!!state?.poseRecovery,weight=(magazine?smooth(p/.10)*smooth((1-p)/.12):r.phase==='start'?smooth(p/.18):r.phase==='end'?smooth((1-p)/.20):1)*(recovery?1-smooth((G.PoseRecovery?.t||0)/.13):1);
+  const recovery=!!state?.poseRecovery,weight=(magazine?smooth(p/.10)*smooth((1-p)/.12):r.phase==='start'?smooth(p/.18):r.phase==='end'?smooth((1-p)/.20):1)*(recovery?1-smooth((G.PoseRecovery?.t||0)/(G.PoseRecovery?.duration||.13)):1); // v116 복귀 시간 공유
   // 총몸은 원본 전체 곡선을 사용한다. 시작·끝의 좌표 차이는 제거해 자세가 누적되지 않게 한다.
   for(const[k,i,limit]of [['x',6,.075],['y',7,.075],['z',8,.10],['rx',9,.48],['ry',10,.42],['rz',11,.65]]){
    const value=A[i]-mix(B[i],C[i],t),blend=.82*weight;pose[k]=mix(pose[k],U.clamp(value,-limit,limit)*d.travel,blend);

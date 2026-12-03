@@ -1,0 +1,792 @@
+{
+  "baseCommit": "b773b588c819c8472947318c7e05511df5e2534b",
+  "version": "115",
+  "runtimeSourceHash": "cf2f234d4a6391e990af9936547682c76fea5de2c4ef6178975545c164adb35e",
+  "recordedAt": "2026-12-02T12:32:33.008552+09:00",
+  "checkCount": 68,
+  "liveRuntimeSourceHash": "82c3ef0b8607d9f4cb15760afe8886798820ed00966b7db62330babac06ab66d",
+  "postLiveChange": {
+    "file": "js/zombies/guidance.js",
+    "beforeSha256": "a843123d2c3eab77e667387f538b3a2b346b934a4469b683ffb512f6facfc4ed",
+    "afterSha256": "dd243ceaa8c3081351861721bf34abb7efe35a6fc79635529c8b7bccf874bac2",
+    "scope": "방어 중 상단 이동 화살표를 고정 전투 표시로 바꿈. 게임 진행 로직 동일"
+  },
+  "initialReproductionArrowErrors": 3,
+  "interruptedCheck": "/workspace/artifacts/v115-zombie-fixes/release-check-interruption.json",
+  "branch": "fix/zombie-guidance-objectives-v115",
+  "scope": "선택한 관련 검사·별도 전체 미션, 병합 보고서 아님",
+  "before": {
+    "sourceRef": "b773b588c819c8472947318c7e05511df5e2534b",
+    "generator": {
+      "phase": 3,
+      "kills": 0,
+      "power": true
+    },
+    "boss": {
+      "phase": 5,
+      "bossAlive": false,
+      "bossHP": 2300,
+      "kills": 0
+    },
+    "evac": {
+      "action": "board",
+      "kills": 0,
+      "escaped": true,
+      "cinematic": "extract"
+    },
+    "errors": []
+  },
+  "beforeArrow": {
+    "samples": 36,
+    "wrong": 12,
+    "cases": [
+      {
+        "offset": 0,
+        "pitch": 0.45,
+        "on": true,
+        "direction": "front",
+        "arrow": false,
+        "shift": 99.9999967811159,
+        "horizontalShift": 0,
+        "dot": -1,
+        "raw": [
+          640,
+          564.5462919471315
+        ],
+        "pin": [
+          640,
+          445.0462951660156
+        ],
+        "bearing": 0,
+        "quaternion": [
+          0,
+          0.9747941070689445,
+          -0.22310636213174037,
+          0
+        ]
+      },
+      {
+        "offset": 0.25,
+        "pitch": 0.45,
+        "on": true,
+        "direction": "front",
+        "arrow": false,
+        "shift": 100.0000004746494,
+        "horizontalShift": 2.2979806999501307e-05,
+        "dot": -0.9999999999999816,
+        "raw": [
+          761.3520127259007,
+          564.4599003769905
+        ],
+        "pin": [
+          761.3519897460938,
+          444.95989990234375
+        ],
+        "bearing": 0,
+        "quaternion": [
+          -0.02781572621532179,
+          0.9671884390627031,
+          -0.22136561205114078,
+          -0.121532195404304
+        ]
+      },
+      {
+        "offset": 0.5,
+        "pitch": 0.45,
+        "on": true,
+        "direction": "front",
+        "arrow": false,
+        "shift": 99.99998555546131,
+        "horizontalShift": 2.428475261240237e-05,
+        "dot": -0.9999999999999793,
+        "raw": [
+          899.5631956714714,
+          564.170792440224
+        ],
+        "pin": [
+          899.5631713867188,
+          444.6708068847656
+        ],
+        "bearing": 0,
+        "quaternion": [
+          -0.05519739732626779,
+          0.944490118949435,
+          -0.21617052563212502,
+          -0.24116792154683261
+        ]
+      },
+      {
+        "offset": 0.9,
+        "pitch": 0,
+        "on": true,
+        "direction": "front",
+        "arrow": false,
+        "shift": 17.64730988134153,
+        "horizontalShift": 17.647309881341243,
+        "dot": -0.7414514875747809,
+        "raw": [
+          1180.6473098813412,
+          356.4702421876965
+        ],
+        "pin": [
+          1163,
+          336.9702453613281
+        ],
+        "bearing": 0,
+        "quaternion": [
+          0,
+          0.9004471023526774,
+          0,
+          -0.4349655341112293
+        ]
+      },
+      {
+        "offset": -0.9,
+        "pitch": 0,
+        "on": true,
+        "direction": "front",
+        "arrow": false,
+        "shift": 17.647309881342583,
+        "horizontalShift": 17.647309881342295,
+        "dot": -0.7414514875747609,
+        "raw": [
+          99.3526901186577,
+          356.4702421876965
+        ],
+        "pin": [
+          117,
+          336.9702453613281
+        ],
+        "bearing": 0,
+        "quaternion": [
+          0,
+          0.9004471023526774,
+          0,
+          0.4349655341112293
+        ]
+      },
+      {
+        "offset": 0.25,
+        "pitch": -0.45,
+        "on": true,
+        "direction": "front",
+        "arrow": false,
+        "shift": 119.99999946610524,
+        "horizontalShift": 119.99999946610524,
+        "dot": -0.16039607882824164,
+        "raw": [
+          761.9724126432698,
+          149.95417894913064
+        ],
+        "pin": [
+          881.972412109375,
+          130.4541778564453
+        ],
+        "bearing": 0,
+        "quaternion": [
+          0.02781572621532179,
+          0.9671884390627031,
+          0.22136561205114078,
+          -0.121532195404304
+        ]
+      },
+      {
+        "offset": 0.25,
+        "pitch": 0,
+        "on": true,
+        "direction": "front",
+        "arrow": false,
+        "shift": 105.76453144014363,
+        "horizontalShift": 7.913276249382761e-06,
+        "dot": 0.9999999999999957,
+        "raw": [
+          749.5496747039113,
+          357.73546855985666
+        ],
+        "pin": [
+          749.5496826171875,
+          444
+        ],
+        "bearing": 0,
+        "quaternion": [
+          0,
+          0.9921976672293277,
+          0,
+          -0.12467473338523857
+        ]
+      },
+      {
+        "offset": -0.25,
+        "pitch": 0,
+        "on": true,
+        "direction": "front",
+        "arrow": false,
+        "shift": 105.76453144014363,
+        "horizontalShift": 7.913276704130112e-06,
+        "dot": 0.9999999999999957,
+        "raw": [
+          530.4503252960892,
+          357.73546855985666
+        ],
+        "pin": [
+          530.4503173828125,
+          444
+        ],
+        "bearing": 0,
+        "quaternion": [
+          0,
+          0.9921976672293277,
+          0,
+          0.12467473338523857
+        ]
+      }
+    ]
+  },
+  "after": {
+    "sourceRef": "작업 트리",
+    "generator": {
+      "phase": 2,
+      "kills": 0,
+      "power": false
+    },
+    "boss": {
+      "phase": 4,
+      "bossAlive": true,
+      "bossHP": 2300,
+      "kills": 0
+    },
+    "evac": {
+      "action": null,
+      "kills": 0,
+      "escaped": false
+    },
+    "errors": []
+  },
+  "afterArrow": {
+    "samples": 36,
+    "wrong": 0,
+    "cases": []
+  },
+  "checks": [
+    {
+      "name": "check-clearance.cjs",
+      "command": "node tools/check-clearance.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 9.2,
+      "reason": "",
+      "log": "/workspace/artifacts/v115-zombie-fixes/final-checks/check-clearance/console.log"
+    },
+    {
+      "name": "check-zombie-ai.cjs",
+      "command": "node tools/check-zombie-ai.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 35.4,
+      "reason": "",
+      "log": "/workspace/artifacts/v115-zombie-fixes/final-checks/check-zombie-ai/console.log"
+    },
+    {
+      "name": "check-zombie-budget.cjs",
+      "command": "node tools/check-zombie-budget.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 74.3,
+      "reason": "",
+      "log": "/workspace/artifacts/v115-zombie-fixes/final-checks/check-zombie-budget/console.log"
+    },
+    {
+      "name": "check-zombie-guidance.cjs",
+      "command": "node tools/check-zombie-guidance.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 125.6,
+      "reason": "",
+      "log": "/workspace/artifacts/v115-zombie-fixes/release-final/check-zombie-guidance/console.log"
+    },
+    {
+      "name": "check-zombie-loading.cjs",
+      "command": "node tools/check-zombie-loading.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 62.3,
+      "reason": "",
+      "log": "/workspace/artifacts/v115-zombie-fixes/final-checks/check-zombie-loading/console.log"
+    },
+    {
+      "name": "check-zombie-mode.cjs",
+      "command": "node tools/check-zombie-mode.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 90.6,
+      "reason": "",
+      "log": "/workspace/artifacts/v115-zombie-fixes/final-checks/check-zombie-mode/console.log"
+    },
+    {
+      "name": "check-zombie-objectives.cjs",
+      "command": "node tools/check-zombie-objectives.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 35.9,
+      "reason": "",
+      "log": "/workspace/artifacts/v115-zombie-fixes/final-checks/check-zombie-objectives/console.log"
+    }
+  ],
+  "objectiveSubchecks": [
+    {
+      "name": "구역 0는 이동·상호작용만으로 완료 불가",
+      "status": "통과"
+    },
+    {
+      "name": "구역 0는 한 마리 부족해도 대기",
+      "status": "통과"
+    },
+    {
+      "name": "구역 0 실제 처치 후 다음 목표 진행",
+      "status": "통과"
+    },
+    {
+      "name": "보급품 직접 완료 호출도 무처치 우회 차단",
+      "status": "통과"
+    },
+    {
+      "name": "구역 1는 이동·상호작용만으로 완료 불가",
+      "status": "통과"
+    },
+    {
+      "name": "구역 1는 한 마리 부족해도 대기",
+      "status": "통과"
+    },
+    {
+      "name": "구역 1 실제 처치 후 다음 목표 진행",
+      "status": "통과"
+    },
+    {
+      "name": "구역 3는 이동·상호작용만으로 완료 불가",
+      "status": "통과"
+    },
+    {
+      "name": "구역 3는 한 마리 부족해도 대기",
+      "status": "통과"
+    },
+    {
+      "name": "구역 3 실제 처치 후 다음 목표 진행",
+      "status": "통과"
+    },
+    {
+      "name": "survivor 발전기 시작 전 처치 제외",
+      "status": "통과"
+    },
+    {
+      "name": "survivor 발전기 다른 구역·감염자 자폭 처치 제외",
+      "status": "통과"
+    },
+    {
+      "name": "survivor 발전기는 90초·무처치로 완료 불가",
+      "status": "통과"
+    },
+    {
+      "name": "survivor 발전기 한 마리 부족하면 완료 불가",
+      "status": "통과"
+    },
+    {
+      "name": "survivor 발전기 체크포인트 처치·방어 진행 복원",
+      "status": "통과"
+    },
+    {
+      "name": "survivor 처치 수만 채워도 90초 전에는 대기",
+      "status": "통과"
+    },
+    {
+      "name": "survivor 발전기 시간과 실제 처치 모두 충족하면 진행",
+      "status": "통과"
+    },
+    {
+      "name": "survivor 탈출 요청 전 처치 제외·0초 시작 처리",
+      "status": "통과"
+    },
+    {
+      "name": "survivor 헬기가 도착해도 무처치 탑승 차단",
+      "status": "통과"
+    },
+    {
+      "name": "survivor 오래된 탑승 입력도 처치 조건 재확인",
+      "status": "통과"
+    },
+    {
+      "name": "survivor 탈출 구역 밖 처치 제외",
+      "status": "통과"
+    },
+    {
+      "name": "survivor 탈출 한 마리 부족하면 탑승 불가",
+      "status": "통과"
+    },
+    {
+      "name": "survivor 탈출 체크포인트 처치 수 복원",
+      "status": "통과"
+    },
+    {
+      "name": "survivor 처치를 끝내도 헬기 도착 전 탑승 불가",
+      "status": "통과"
+    },
+    {
+      "name": "survivor 시간과 실제 처치 충족 뒤 탑승 가능",
+      "status": "통과"
+    },
+    {
+      "name": "survivor 중복 탑승 입력은 연출을 재시작하지 않음",
+      "status": "통과"
+    },
+    {
+      "name": "infected 발전기 시작 전 처치 제외",
+      "status": "통과"
+    },
+    {
+      "name": "infected 발전기 다른 구역·감염자 자폭 처치 제외",
+      "status": "통과"
+    },
+    {
+      "name": "infected 발전기는 90초·무처치로 완료 불가",
+      "status": "통과"
+    },
+    {
+      "name": "infected 발전기 한 마리 부족하면 완료 불가",
+      "status": "통과"
+    },
+    {
+      "name": "infected 발전기 체크포인트 처치·방어 진행 복원",
+      "status": "통과"
+    },
+    {
+      "name": "infected 처치 수만 채워도 90초 전에는 대기",
+      "status": "통과"
+    },
+    {
+      "name": "infected 발전기 시간과 실제 처치 모두 충족하면 진행",
+      "status": "통과"
+    },
+    {
+      "name": "infected 탈출 요청 전 처치 제외·0초 시작 처리",
+      "status": "통과"
+    },
+    {
+      "name": "infected 헬기가 도착해도 무처치 탑승 차단",
+      "status": "통과"
+    },
+    {
+      "name": "infected 오래된 탑승 입력도 처치 조건 재확인",
+      "status": "통과"
+    },
+    {
+      "name": "infected 탈출 구역 밖 처치 제외",
+      "status": "통과"
+    },
+    {
+      "name": "infected 탈출 한 마리 부족하면 탑승 불가",
+      "status": "통과"
+    },
+    {
+      "name": "infected 탈출 체크포인트 처치 수 복원",
+      "status": "통과"
+    },
+    {
+      "name": "infected 처치를 끝내도 헬기 도착 전 탑승 불가",
+      "status": "통과"
+    },
+    {
+      "name": "infected 시간과 실제 처치 충족 뒤 탑승 가능",
+      "status": "통과"
+    },
+    {
+      "name": "infected 중복 탑승 입력은 연출을 재시작하지 않음",
+      "status": "통과"
+    },
+    {
+      "name": "nightmare 발전기 시작 전 처치 제외",
+      "status": "통과"
+    },
+    {
+      "name": "nightmare 발전기 다른 구역·감염자 자폭 처치 제외",
+      "status": "통과"
+    },
+    {
+      "name": "nightmare 발전기는 90초·무처치로 완료 불가",
+      "status": "통과"
+    },
+    {
+      "name": "nightmare 발전기 한 마리 부족하면 완료 불가",
+      "status": "통과"
+    },
+    {
+      "name": "nightmare 발전기 체크포인트 처치·방어 진행 복원",
+      "status": "통과"
+    },
+    {
+      "name": "nightmare 처치 수만 채워도 90초 전에는 대기",
+      "status": "통과"
+    },
+    {
+      "name": "nightmare 발전기 시간과 실제 처치 모두 충족하면 진행",
+      "status": "통과"
+    },
+    {
+      "name": "nightmare 탈출 요청 전 처치 제외·0초 시작 처리",
+      "status": "통과"
+    },
+    {
+      "name": "nightmare 헬기가 도착해도 무처치 탑승 차단",
+      "status": "통과"
+    },
+    {
+      "name": "nightmare 오래된 탑승 입력도 처치 조건 재확인",
+      "status": "통과"
+    },
+    {
+      "name": "nightmare 탈출 구역 밖 처치 제외",
+      "status": "통과"
+    },
+    {
+      "name": "nightmare 탈출 한 마리 부족하면 탑승 불가",
+      "status": "통과"
+    },
+    {
+      "name": "nightmare 탈출 체크포인트 처치 수 복원",
+      "status": "통과"
+    },
+    {
+      "name": "nightmare 처치를 끝내도 헬기 도착 전 탑승 불가",
+      "status": "통과"
+    },
+    {
+      "name": "nightmare 시간과 실제 처치 충족 뒤 탑승 가능",
+      "status": "통과"
+    },
+    {
+      "name": "nightmare 중복 탑승 입력은 연출을 재시작하지 않음",
+      "status": "통과"
+    },
+    {
+      "name": "doomsday 발전기 시작 전 처치 제외",
+      "status": "통과"
+    },
+    {
+      "name": "doomsday 발전기 다른 구역·감염자 자폭 처치 제외",
+      "status": "통과"
+    },
+    {
+      "name": "doomsday 발전기는 90초·무처치로 완료 불가",
+      "status": "통과"
+    },
+    {
+      "name": "doomsday 발전기 한 마리 부족하면 완료 불가",
+      "status": "통과"
+    },
+    {
+      "name": "doomsday 발전기 체크포인트 처치·방어 진행 복원",
+      "status": "통과"
+    },
+    {
+      "name": "doomsday 처치 수만 채워도 90초 전에는 대기",
+      "status": "통과"
+    },
+    {
+      "name": "doomsday 발전기 시간과 실제 처치 모두 충족하면 진행",
+      "status": "통과"
+    },
+    {
+      "name": "doomsday 탈출 요청 전 처치 제외·0초 시작 처리",
+      "status": "통과"
+    },
+    {
+      "name": "doomsday 헬기가 도착해도 무처치 탑승 차단",
+      "status": "통과"
+    },
+    {
+      "name": "doomsday 오래된 탑승 입력도 처치 조건 재확인",
+      "status": "통과"
+    },
+    {
+      "name": "doomsday 탈출 구역 밖 처치 제외",
+      "status": "통과"
+    },
+    {
+      "name": "doomsday 탈출 한 마리 부족하면 탑승 불가",
+      "status": "통과"
+    },
+    {
+      "name": "doomsday 탈출 체크포인트 처치 수 복원",
+      "status": "통과"
+    },
+    {
+      "name": "doomsday 처치를 끝내도 헬기 도착 전 탑승 불가",
+      "status": "통과"
+    },
+    {
+      "name": "doomsday 시간과 실제 처치 충족 뒤 탑승 가능",
+      "status": "통과"
+    },
+    {
+      "name": "doomsday 중복 탑승 입력은 연출을 재시작하지 않음",
+      "status": "통과"
+    },
+    {
+      "name": "멀리 달아나도 체력이 남은 보스와 임무 유지",
+      "status": "통과"
+    },
+    {
+      "name": "보스 표시가 지워져도 실제 처치 기록 없이는 진행 불가",
+      "status": "통과"
+    },
+    {
+      "name": "구버전 신호 송출 저장도 미처치 보스를 다시 생성",
+      "status": "통과"
+    },
+    {
+      "name": "실제 보스 피해·사망 때만 처치 기록",
+      "status": "통과"
+    },
+    {
+      "name": "처치 뒤 배우 슬롯을 재사용해도 다음 임무 진행",
+      "status": "통과"
+    },
+    {
+      "name": "처치 필드가 없는 구버전 저장은 0명으로 복원",
+      "status": "통과"
+    }
+  ],
+  "difficulty": [
+    {
+      "id": "survivor",
+      "generatorKills": 12,
+      "evacKills": 14
+    },
+    {
+      "id": "infected",
+      "generatorKills": 24,
+      "evacKills": 28
+    },
+    {
+      "id": "nightmare",
+      "generatorKills": 33,
+      "evacKills": 38
+    },
+    {
+      "id": "doomsday",
+      "generatorKills": 41,
+      "evacKills": 48
+    }
+  ],
+  "guidanceBearings": {
+    "desktopBearings": {
+      "samples": 36,
+      "frontChecks": 25,
+      "verticalOnly": 3,
+      "errors": []
+    },
+    "mobileBearings": {
+      "samples": 36,
+      "frontChecks": 24,
+      "verticalOnly": 4,
+      "errors": []
+    },
+    "portraitBearings": {
+      "samples": 36,
+      "frontChecks": 20,
+      "verticalOnly": 3,
+      "errors": []
+    }
+  },
+  "fullMission": {
+    "runtimeSourceHash": "82c3ef0b8607d9f4cb15760afe8886798820ed00966b7db62330babac06ab66d",
+    "complete": true,
+    "partial": false,
+    "gameSeconds": 1192.160899999531,
+    "wallSeconds": 1195.1458578959998,
+    "FPS": 5.391050503643124,
+    "p99ms": 333.29999999993015,
+    "over50ms": 6360,
+    "peakHeap": 532079326,
+    "peakRendererRSS": 1805254656,
+    "maxActive": 44,
+    "performanceTargets": {
+      "FPS": 60,
+      "p99ms": 33,
+      "over50ms": 0,
+      "meets": false,
+      "hardwareGPU": false
+    }
+  },
+  "phaseTimes": [
+    {
+      "phase": 0,
+      "name": "프롤로그 · 검역 정문",
+      "seconds": 22.18790000000053,
+      "kills": 10,
+      "combatKills": 10,
+      "requiredKills": 8
+    },
+    {
+      "phase": 1,
+      "name": "목표 1 · 보급소 확보",
+      "seconds": 72.1290999999967,
+      "kills": 27,
+      "combatKills": 27,
+      "requiredKills": 18
+    },
+    {
+      "phase": 2,
+      "name": "목표 2 · 발전기 재가동",
+      "seconds": 368.65430000006313,
+      "kills": 219,
+      "combatKills": 139,
+      "requiredKills": 24
+    },
+    {
+      "phase": 3,
+      "name": "목표 3 · 다리 돌파",
+      "seconds": 86.34989999998021,
+      "kills": 12,
+      "combatKills": 12,
+      "requiredKills": 12
+    },
+    {
+      "phase": 4,
+      "name": "목표 4 · 무전탑 신호",
+      "seconds": 156.79329999987374,
+      "kills": 25,
+      "combatKills": 1,
+      "requiredKills": 1
+    },
+    {
+      "phase": 5,
+      "name": "최종 목표 · 비상 헬기장",
+      "seconds": 307.7391999997593,
+      "kills": 202,
+      "combatKills": 137,
+      "requiredKills": 28
+    }
+  ],
+  "checkpointRetries": 1,
+  "clearance": {
+    "command": "THREE_DIR=node_modules/three node tools/check-clearance.cjs",
+    "status": "통과",
+    "activeLimitMm": 3,
+    "returnLimitMm": 10
+  },
+  "artifacts": "/workspace/artifacts/v115-zombie-fixes",
+  "screenshots": {
+    "arrow-shift": {
+      "before": "/workspace/artifacts/v115-zombie-fixes/screens-before/arrow-shift.jpg",
+      "after": "/workspace/artifacts/v115-zombie-fixes/release-screens/arrow-shift.jpg"
+    },
+    "evac-without-kills": {
+      "before": "/workspace/artifacts/v115-zombie-fixes/screens-before/evac-without-kills.jpg",
+      "after": "/workspace/artifacts/v115-zombie-fixes/release-screens/evac-without-kills.jpg"
+    }
+  },
+  "limits": [
+    "전체 등록 검사 68개는 이번 수정에서 모두 재실행하지 않음",
+    "휴대폰은 Chrome 화면·터치·회전 모사이며 실제 기기 GPU 검사가 아님",
+    "SwiftShader 성능 수치를 실제 PC·휴대폰 FPS로 환산하지 않음"
+  ]
+}

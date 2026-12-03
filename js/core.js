@@ -217,7 +217,11 @@ G.Input = {
   map(code) { return this.remap[code] || (this.blocked && this.blocked.has(code) ? null : code); },
   down(c) { return !!this.keys[c]; },
   hit(c) { return !!this.hits[c]; },
-  reset() { this.keys = {}; this.lmb = this.rmb = false; this.endFrame(); },
+  reset() {
+    this.keys = {}; this.lmb = this.rmb = false;
+    if(G.Player?.reloadCancel)G.Player.reloadCancel.fire=false; // v116 일시정지·창 전환 뒤 예약 사격 방지
+    this.endFrame();
+  },
   endFrame() { this.hits = {}; this.mdx = this.mdy = 0; this.lmbHit = this.rmbHit = false; this.wheel = 0; }
 };
 

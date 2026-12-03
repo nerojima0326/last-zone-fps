@@ -2,7 +2,7 @@
 module.exports = function checkShooting() {
   const { Player: P, Game, VM, Training: T, Ballistics: B } = G, a = Game.player;
   const range = G.World.range, failures = [], impacts = [], recovery = [], reloads = [];
-  const targetState = T.targets.map(t => ({ t, hp: t.hp, down: t.down, fall: t.fall }));
+  const targetState = T.targets.map(t => ({ t, hp: t.hp, down: t.down, fall: t.fall, position:t.root.position.clone(),rotation:t.pivot.rotation.clone() }));
   const random = Math.random, onHit = T.onHit;
   let captured = [];
   const prepare = (id, distance = 10) => {
@@ -17,7 +17,8 @@ module.exports = function checkShooting() {
       recoilAcc: 0, lastShot: -99, nextFire: 0, fireMode: 'auto', camY: a.pos.y + a.eyeH() });
     Object.assign(VM, { kick: 0, kickV: 0, kickRoll: 0, sprint: 0, camRX: 0, camRY: 0, camRZ: 0 });
     VM.sway.x = VM.sway.y = 0; G.FX.shakeAmt = 0;
-    for (const t of T.targets) { t.down = 0; t.fall = 0; t.hp = 1e9; t.pivot.rotation.x = 0; t.root.updateMatrixWorld(true); }
+    // v116 정지된 이동 표적이 먼 고정 표적을 가리지 않도록 정확도 검사 중 옆으로 둔다.
+    for (const t of T.targets) { t.down = 0; t.fall = 0; t.hp = 1e9; t.pivot.rotation.x = 0; if(t.move)t.root.position.x=range.x-60; t.root.updateMatrixWorld(true); }
     const target = T.targets.find(t => !t.kh && !t.zone && !t.move && t.d === distance);
     if (!target) throw Error('Missing ' + distance + 'm training target');
     const point = target.pivot.localToWorld(new THREE.Vector3(0, 1.15, 0));
@@ -38,7 +39,18 @@ module.exports = function checkShooting() {
     else point = VM.models[id].root.localToWorld(VM.models[id].iron.sight.clone());
     point.project(G.vmCamera); return Math.hypot(point.x * innerWidth / 2, point.y * innerHeight / 2);
   };
+  const fixture={};
   try {
+    // v116 실제 판정으로 60m 이동 표적의 100m 사격선 간섭을 먼저 재현한다.
+    const far=T.targets.find(t=>!t.kh&&!t.zone&&!t.move&&t.d===100),blocker=T.targets.find(t=>t.move&&t.d===60);
+    if(!far||!blocker)throw Error('사격선 간섭 검사 표적 누락');
+    for(const t of T.targets)if(t.move){t.root.position.x=range.x-60;t.down=0;t.pivot.rotation.x=0;t.root.updateMatrixWorld(true);}
+    far.pivot.rotation.x=0;far.root.updateMatrixWorld(true);blocker.down=0;
+    const origin=new THREE.Vector3(range.x+3.2,G.World.heightAt(range.x+3.2,range.line-.8)+a.eyeH(),range.line-.8),at=far.pivot.localToWorld(new THREE.Vector3(0,1.15,0)),u=(blocker.root.position.z-origin.z)/(at.z-origin.z);
+    blocker.root.position.x=G.U.lerp(origin.x,at.x,u);blocker.root.updateMatrixWorld(true);
+    const blocked=T.hitTest(origin,at.clone().sub(origin).normalize(),origin.distanceTo(at)+1);
+    fixture.occlusionReproduced=blocked?.target===blocker;fixture.blockerDistance=blocked?.target.d;
+    if(!fixture.occlusionReproduced)throw Error('이동 표적 사격선 간섭 재현 실패');
     // Isolate systematic zero from intentional random spread and muzzle-speed
     // variation. The live mouse-input test separately fires unmodified weapons.
     Math.random = () => .5;
@@ -51,6 +63,7 @@ module.exports = function checkShooting() {
       for (let frame = 0; B.list.length && frame < fps * 3; frame++) B.update(1 / fps);
       const hit = captured.find(h => h.target === target), cm = hit ? hit.point.distanceTo(point) * 100 : Infinity;
       const row = { id, distance, fps, hit: !!hit, errorCm: cm }; impacts.push(row);
+      if(!hit)row.interceptions=captured.map(h=>({distance:h.target.d,moving:!!h.target.move,point:h.point.toArray()})); // v116 다른 표적 명중도 실패 기록에 보존
       if (!hit || cm > 1) failures.push({ phase: 'impact', ...row });
     }
     T.onHit = onHit;
@@ -80,7 +93,7 @@ module.exports = function checkShooting() {
     }
   } finally {
     Math.random = random; T.onHit = onHit; B.reset(); G.Input.reset();
-    for (const s of targetState) { s.t.hp = s.hp; s.t.down = s.down; s.t.fall = s.fall; }
+    for (const s of targetState) { s.t.hp = s.hp; s.t.down = s.down; s.t.fall = s.fall;s.t.root.position.copy(s.position);s.t.pivot.rotation.copy(s.rotation);s.t.root.updateMatrixWorld(true); }
   }
-  return { impacts, recovery, reloads, failures, maxImpactCm: Math.max(...impacts.map(r => r.errorCm)) };
+  return { impacts, recovery, reloads, failures, fixture, maxImpactCm: Math.max(...impacts.map(r => r.errorCm)) };
 };
