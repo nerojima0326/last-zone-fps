@@ -10,11 +10,12 @@ const SLOT_ORDER = ['rifle', 'shotgun', 'pistol', 'throw', 'melee'];
 const P = G.Player = {
   a: null, sens: 1, adsSens: 1, scopeSens: 1, fov: 80, invertY: false,
   init(actor) {
+    if(this.reload||this.reloadCancel)this.cancelReload(true); // v116 이전 판의 장전음·복귀 예약 해제
     this.a = actor;
     G.PoseRecovery?.reset();
     G.WeaponObstruction?.reset(G.VM);
     this.ads = 0; this.nextFire = 0; this.lastShot = -9; this.recoilAcc = 0;
-    this.reload = null; this.autoReload = null; this.sw = null; this.raise = 1; this.pumpT = -1; this.punchT = -1; this.cycleT = -1;
+    this.reload = null; this.reloadCancel = null; this.autoReload = null; this.sw = null; this.raise = 1; this.pumpT = -1; this.punchT = -1; this.cycleT = -1;
     this.scopeView = 0; this.breath = 1; this.breathLock = false; this.swayT = 0; this._rl = {};
     this.throwSt = null; this.throwKind = 'frag';
     this.heal = null; this.revive = null;
@@ -195,13 +196,14 @@ const P = G.Player = {
     this.indoor = U.damp(this.indoor, this.indoorTarget || 0, 4, dt);
 
     if (!a.knocked) this.weaponsLogic(dt, now);
-    else { this.ads = 0; this.scopeView = 0; this.reload = null; this.abortThrow(); this.heal = null; this.cycleT = -1; }
+    else { this.ads = 0; this.scopeView = 0; this.cancelReload(true); this.abortThrow(); this.heal = null; this.cycleT = -1; }
     this.interact(dt);
     this.healLogic(dt);
     this.updateCamera(dt);
   },
   weaponsLogic(dt, now) {
     const I = G.Input, a = this.a;
+    const cancel=this.reloadCancel,cancelShot=this.reloadCancelLogic(dt); // v116 손·작동부 복귀 뒤 예약한 한 발만 허용
     // 슬롯
     if (I.hit('Digit1')) this.switchTo('rifle');
     if (I.hit('Digit2')) this.switchTo('shotgun');
@@ -224,7 +226,7 @@ const P = G.Player = {
     if (I.hit('KeyB')) { const d = a.wdef(a.cur); if (d && d.auto) { this.fireMode = this.fireMode === 'auto' ? 'single' : 'auto'; G.Audio.click('switch'); } }
     if (I.hit('KeyV')) this.cycleScope();
     // v65 투척물을 들고 있으면 R = 안전핀 뽑기 (타이머 시작)
-    if (I.hit('KeyR')) { if (this.throwSt) this.pullPin(); else this.startReload(); }
+    if (I.hit('KeyR')) { if (this.throwSt) this.pullPin(); else if(this.reload)this.cancelReload(); else this.startReload(); }
     if (I.hit('KeyH')) this.startHeal();
 
     // 교체
@@ -242,7 +244,7 @@ const P = G.Player = {
       this.autoReload = null;
     }
     // 정조준. v46: 볼트를 당기는 동안에도 조준 버튼을 누르고 있으면 조준(배율)을 유지한다
-    const wantAds = I.rmb && isGun && !this.sw && !this.reload && !this.sprinting && a.cur !== 'throw' && !G.WeaponObstruction?.blocked;
+    const wantAds = I.rmb && isGun && !this.sw && !this.reload && !this.reloadCancel && !this.sprinting && a.cur !== 'throw' && !G.WeaponObstruction?.blocked;
     const zoom = isGun ? this.zoomOf(inst, def) : 1;
     this.ads = approach(this.ads, wantAds ? 1 : 0, dt / ((isGun ? def.adsTime * (G.Attachments?.modifiers(inst).ads || 1) : 0.17) + (zoom > 1 ? 0.06 : 0)));
     this.scopeView = zoom > 1 ? U.smoothstep(0.8, 1, this.ads) : 0;
@@ -276,14 +278,13 @@ const P = G.Player = {
     }
     // 사격
     if (isGun && !this.sw && !this.throwSt) {
-      const trigger = (def.auto && this.fireMode === 'auto') ? I.lmb : I.lmbHit;
+      const trigger = (cancelShot&&cancel.weapon===inst&&!this.heal) || ((def.auto && this.fireMode === 'auto') ? I.lmb : I.lmbHit);
       if (trigger) {
         const R = this.reload;
-        // 볼트액션은 볼트가 열려 있으니 먼저 닫고 쏜다 (닫는 동안 한 발이 약실로)
-        if (R && R.kind === 'shell' && inst.mag > 0 && R.phase !== 'end' && def.action === 'bolt') { R.phase = 'end'; R.t = 0; }
-        else if (R && R.kind === 'shell' && inst.mag > 0 && R.phase !== 'end') this.reload = null;
-        else if (R && R.kind === 'break' && inst.mag > 0 && R.phase === 'load') { R.phase = 'end'; R.t = 0; }
-        if (!this.reload && now >= this.nextFire && this.cycleT < 0) {
+        // v116 모든 총기의 사격 취소를 통일하고 누르고 있던 자동사격은 탄창 장전을 방해하지 않는다.
+        if(R&&inst.mag>0&&(I.lmbHit||R.kind==='shell'))this.cancelReload();
+        if(this.reloadCancel&&inst.mag>0)this.reloadCancel.fire=true;
+        if (!this.reload && !this.reloadCancel && now+1e-6 >= this.nextFire && this.cycleT < 0) {
           if (inst.mag > 0) this.fire(def, inst, now);
           else if (I.lmbHit) { G.Audio.click('dry',inst.id); this.nextFire = now + 0.25; if (a.ammo[def.ammo] > 0) this.startReload(); }
         }
@@ -315,7 +316,7 @@ const P = G.Player = {
     if (slot === 'throw') { if (a.throwCount() <= 0) return; if (a.throwables[this.throwKind] <= 0) this.cycleThrow(); }
     else if (slot !== 'fists' && slot !== 'melee' && !a.weapons[slot]) return;
     if ((this.sw ? this.sw.to : a.cur) === slot) return;
-    this.reload = null; this.autoReload = null; this.cycleT = -1; this.pumpT = -1;
+    this.cancelReload(true); this.cycleT = -1; this.pumpT = -1;
     this.melee = null; a.melee = null; this.knifeSeen = null; this.punchT = -1;
     const next = a.weapons[slot];
     if (next) { G.VM.ensure(next.id); G.AssetVM?.request(next.id); }
@@ -408,7 +409,7 @@ const P = G.Player = {
   },
   startReload() {
     const a = this.a, inst = a.weapons[a.cur], def = inst && G.WEAPONS[inst.id];
-    if (!inst || !def || !def.pellets || this.reload || this.sw || this.throwSt) return;
+    if (!inst || !def || !def.pellets || this.reload || this.reloadCancel || this.sw || this.throwSt) return;
     if (inst.mag >= (G.Attachments?.capacity(inst,def) || def.mag) || a.ammo[def.ammo] <= 0) return;
     const empty = inst.mag === 0;
     G.SessionPerf?.mark('장전');
@@ -419,8 +420,40 @@ const P = G.Player = {
     }
     else this.reload = { kind: def.reloadType, t: 0, dur: G.Guns.reloadDuration(inst.id,empty) * (G.Attachments?.modifiers(inst).reload || 1), s: 0, empty };
     this.reload.weaponId=inst.id;
+    this.reload.weapon=inst; // v116 교체·줍기 후 다른 총에 탄약이 들어가지 않게 고정
     this.cycleT = -1;
     this.cancelHeal();
+  },
+  // v116 취소는 새 탄을 지급하지 않는다. 이미 넣은 개별 탄만 유지하고 손·작동부를 복귀한다.
+  cancelReload(stow=false) {
+    const R=this.reload,C=this.reloadCancel,id=R?.weaponId||C?.weapon.id;
+    this.reload=null;this.reloadCancel=null;this.autoReload=null;
+    if(id)G.WeaponAudio?.cancelReload(id);
+    if(!R||stow)return !!R;
+    const inst=this.a.weapons[this.a.cur],def=inst&&G.WEAPONS[inst.id];
+    if(!def||inst!==R.weapon)return false;
+    let close=null;
+    const p=R.phase?R.t/this.phaseDur(R,def):R.t/R.dur;
+    if(R.kind==='break'||def.action==='bolt') {
+      const open=R.kind==='break'?.4:.42,end=R.kind==='break'?.3:.42;
+      if(R.phase==='load'||(R.phase==='start'&&p>=open)||(R.phase==='end'&&p<end))close='close';
+    } else if(!R.phase||R.phase==='start') {
+      const events=G.Guns.reloadEvents(inst.id,R.empty,R.phase,R.port);
+      for(const [at,name]of events){if(at>p)break;if(name==='open'||name==='coveropen')close=name==='coveropen'?'coverclose':'close';else if(name==='close'||name==='coverclose')close=null;}
+    }
+    if(this.pumpT>=0)close='close';
+    const dur=close?.32:.16;
+    this.reloadCancel={weapon:inst,t:0,dur,close,fire:false};this.pumpT=-1;
+    this.nextFire=Math.max(this.nextFire,this.time+dur);
+    return true;
+  },
+  reloadCancelLogic(dt) {
+    const C=this.reloadCancel;if(!C)return false;
+    if(this.a.weapons[this.a.cur]!==C.weapon||this.sw||this.throwSt||this.heal||this.vehicle||this.vault||!this.a.alive||this.a.knocked){this.cancelReload(true);return false;}
+    C.t+=dt;
+    if(C.close&&C.t>=C.dur*.55){G.Audio.click(C.close,C.weapon.id);C.close=null;}
+    if(C.t+1e-6<C.dur||(C.fire&&this.time+1e-6<this.nextFire))return false;
+    this.reloadCancel=null;return C.fire&&C.weapon.mag>0;
   },
   reloadSounds(R, p, events, key) {
     if (R.soundKey !== key) { R.soundKey = key; R.soundIndex = 0; }
@@ -440,7 +473,7 @@ const P = G.Player = {
   },
   reloadLogic(dt) {
     const a = this.a, inst = a.weapons[a.cur], def = inst && G.WEAPONS[inst.id], R = this.reload;
-    if (!inst || !def) { this.reload = null; return; }
+    if (!inst || !def || R.weapon!==inst) { this.cancelReload(true); return; }
     R.t += dt;
     if (R.kind === 'mag' || R.kind === 'revolver') {
       const p = R.t / R.dur;
@@ -527,7 +560,7 @@ const P = G.Player = {
   startThrow(under, quick, btn) {
     const a = this.a;
     if (a.throwables[this.throwKind] <= 0 && !this.cycleThrow()) return;
-    this.reload = null;
+    this.cancelReload(true);
     this.throwSt = { phase: 'hold', t: 0, holdT: 0, pinT: -1, kind: this.throwKind, under, quick, btn: btn || null, prev: quick ? (this.sw ? this.sw.to : a.cur) : null, released: false };
     this.sw = null; this.raise = 1;
     a.cur = 'throw';
@@ -599,7 +632,7 @@ const P = G.Player = {
     else if (a.meds.bandage > 0 && a.hp < 75) kind = 'bandage';
     if (!kind) { G.UI.toast(a.meds.bandage > 0 ? '붕대로는 체력 75까지만 회복됩니다' : '치료 아이템이 없습니다'); return; }
     this.heal = { kind, t: 0, dur: kind === 'medkit' ? 6 : 3.5, snd: 0 };
-    this.reload = null; this.ads = 0;
+    this.cancelReload(true); this.ads = 0;
   },
   cancelHeal() { this.heal = null; },
   healLogic(dt) {
@@ -653,7 +686,7 @@ const P = G.Player = {
       if (I.hit('KeyF')) {
         const hadGun = a.hasGun(), before = a.weapons[a.cur];
         const res = Game.pickup(a, it);
-        if (a.weapons[a.cur] !== before && a.cur !== 'throw') { this.reload = null; this.cycleT = -1; this.raise = 0; this.sw = { t: 0.2, to: a.cur }; }
+        if (a.weapons[a.cur] !== before && a.cur !== 'throw') { this.cancelReload(true); this.cycleT = -1; this.raise = 0; this.sw = { t: 0.2, to: a.cur }; }
         if (res) {
           if (it.airdrop) G.Stats.unlock('airdrop');
           G.UI.pickup(res);
@@ -683,7 +716,7 @@ const P = G.Player = {
     const land = W.ground(tx, tz, top + 0.1, 0.25, 0);
     if (top - land > 3.2) return false;   // 너머가 낭떠러지면 넘지 않는다
     this.vault = { t: 0, dur: 0.42 + h * 0.12, x0: a.pos.x, y0: feet, z0: a.pos.z, x1: tx, y1: land, z1: tz, top: top + 0.12 };
-    this.reload = null; this.ads = 0; this.lean = 0; if (this.a) this.a.leanX = 0;
+    this.cancelReload(true); this.ads = 0; this.lean = 0; if (this.a) this.a.leanX = 0;
     G.Audio.click('land');
     return true;
   },
@@ -769,7 +802,7 @@ const P = G.Player = {
       ads: this.ads, sprint: this.sprinting && a.hspeed > 3, crouch: a.crouch,
       moving: a.onGround ? U.clamp(a.hspeed / 4.6, 0, 1.5) : 0, phase: this.stepPhase,
       lookDX: G.Input.mdx, lookDY: G.Input.mdy, landDip: this.landDip, raise: this.raise,
-      reload: rl, pumpP: this.pumpT >= 0.08 ? (this.pumpT - 0.08) / 0.45 : -1,
+      reload: rl, reloadCancel:this.reloadCancel, pumpP: this.pumpT >= 0.08 ? (this.pumpT - 0.08) / 0.45 : -1,
       cycleP: this.cycleT >= 0 && def && def.cycle ? this.cycleT / def.cycle : -1,
       // v65 들고 있는 동안은 들어 올린 자세(0.37)에 멈춘다 · pinP: 왼손이 핀을 뽑는 진행 · cookP: 핀 뽑은 뒤 흐른 비율
       throwState: this.throwSt,
@@ -833,13 +866,13 @@ const P = G.Player = {
   },
   onDeath(killcam) {
     this.abortThrow();
-    this.reload = null; this.heal = null; this.revive = null; this.throwSt = null; this.ads = 0; this.scopeView = 0; this.cycleT = -1;
+    this.cancelReload(true); this.heal = null; this.revive = null; this.throwSt = null; this.ads = 0; this.scopeView = 0; this.cycleT = -1;
     this.lean = 0; this.vault = null; if (this.a) this.a.leanX = 0;
     if (this.vehicle) G.Vehicles.exit(this, true);
     G.VM.set(null);
     this.specIdx = 0; this.killcam = killcam || null;
   },
-  onKnock() { this.autoReload = null; this.lean = 0; this.a.leanX = 0; this.vault = null; if (this.vehicle) G.Vehicles.exit(this, true); },
+  onKnock() { this.cancelReload(true); this.lean = 0; this.a.leanX = 0; this.vault = null; if (this.vehicle) G.Vehicles.exit(this, true); },
   flashed(amt) {
     if (amt <= 0.05) return;
     // 이미 하얗게 된 동안 또 맞으면 잔상은 처음 것을 그대로 둔다

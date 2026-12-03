@@ -288,7 +288,8 @@ const UI = G.UI = {
       this.set('mag', el.mag, '-'); this.set('res', el.res, ''); this.set('wn', el.wname, '맨손'); this.set('fm', el.fmode, '');
     }
     this.set('magc', el.mag, inst && inst.mag <= Math.ceil((G.Attachments?.capacity(inst,def) || def.mag) * 0.25) ? 'low' : '', 'className');
-    const status = a.cur === 'melee' ? (P.sw ? '무기 교체 중' : P.melee?.kind === 'inspect' ? '자세히 보는 중' : G.Settings.label('Digit5')+' · 칼 종류 변경') : G.WeaponObstruction?.blocked ? '총구가 막혔습니다' : P.sw ? '무기 교체 중' : P.reload ? '재장전 중' : inst && inst.mag === 0 ? (a.ammo[def.ammo] > 0 ? G.Settings.label('KeyR') + ' · 재장전' : '탄약이 없습니다') : inst && inst.mag <= Math.ceil((G.Attachments?.capacity(inst,def) || def.mag) * .25) ? '탄약 부족 · ' + G.Settings.label('KeyR') + ' 재장전' : '';
+    // v116 장전 취소 입력과 복귀 중 상태를 함께 안내한다.
+    const status = a.cur === 'melee' ? (P.sw ? '무기 교체 중' : P.melee?.kind === 'inspect' ? '자세히 보는 중' : G.Settings.label('Digit5')+' · 칼 종류 변경') : G.WeaponObstruction?.blocked ? '총구가 막혔습니다' : P.sw ? '무기 교체 중' : P.reloadCancel ? '장전 취소 중' : P.reload ? '재장전 중 · '+G.Settings.label('KeyR')+' 취소' : inst && inst.mag === 0 ? (a.ammo[def.ammo] > 0 ? G.Settings.label('KeyR') + ' · 재장전' : '탄약이 없습니다') : inst && inst.mag <= Math.ceil((G.Attachments?.capacity(inst,def) || def.mag) * .25) ? '탄약 부족 · ' + G.Settings.label('KeyR') + ' 재장전' : '';
     this.set('weaponStatus', el.weaponStatus, status);
     const tk = P.throwKind;
     const skey = a.cur + a.gunId('rifle') + a.gunId('shotgun') + a.gunId('pistol') + tk + a.throwables[tk] + (a.throwCount() ? 1 : 0) + a.knife;

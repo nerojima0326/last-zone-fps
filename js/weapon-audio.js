@@ -67,7 +67,7 @@ const W=G.WeaponAudio={
   if(c.createStereoPanner&&sp.pan){const pan=c.createStereoPanner();pan.pan.value=U.clamp(sp.pan,-1,1);last.connect(pan);last=pan;nodes.push(pan)}
   last.connect(a.master);
   const wet=c.createGain();wet.gain.value=sp.rev*(o.wet??.3);last.connect(wet);wet.connect(G.Acoustics?.bus(a,sp)||a.verb);nodes.push(wet);
-  const voice={source,gain,ctx:c,own:!!o.own,role:o.role||'handling',level,t};this.voices.push(voice);
+  const voice={source,gain,ctx:c,own:!!o.own,role:o.role||'handling',weaponId:o.weaponId,level,t};this.voices.push(voice);
   source.onended=()=>{for(const n of nodes)n.disconnect();const i=this.voices.indexOf(voice);if(i>=0)this.voices.splice(i,1);const j=this.own.indexOf(voice);if(j>=0)this.own.splice(j,1)};
   source.start(t,offset,duration);source.stop(t+seconds+.01);
   return voice;
@@ -77,6 +77,8 @@ const W=G.WeaponAudio={
   v.gain.gain.cancelScheduledValues(now);v.gain.gain.setTargetAtTime(0,now,.01);try{v.source.stop(now+.06)}catch(e){}
   let i=this.voices.indexOf(v);if(i>=0)this.voices.splice(i,1);i=this.own.indexOf(v);if(i>=0)this.own.splice(i,1);
  },
+ // v116 해당 총의 장전 조작음·예약음만 짧게 끊고 총성·다른 사람의 소리는 유지한다.
+ cancelReload(id){for(const v of this.voices.slice())if(v.own&&v.role==='handling'&&v.weaponId===id)this.kill(v)},
  report(a,id,w,name,sp,options){
   if(w&&this.buffers[w.shot.path])return this.play(a,w.shot,name,sp,options);
   const D=G.WeaponSound,sr=a.ctx.sampleRate||44100,key=id+':'+name+':'+sr;
@@ -122,7 +124,7 @@ const W=G.WeaponAudio={
   const w=this.bank(id);if(!w)return false;
   const cue=w.fx.cues[name]?name:null;if(!cue)return false;
   const pan=/mag|shell|port/.test(name)?-.12:id==='s12'?-.06:.08;
-  return !!this.play(a,w.fx,cue,{g:1,pan,lp:20000,rev:.018},{gain:(LEVEL[name]||.2)*(MASS[id]||1)*(w.mix?.handling??1)*k,rate:w.handleRate||1,delay,wet:.08,vary:.025,own:true});
+  return !!this.play(a,w.fx,cue,{g:1,pan,lp:20000,rev:.018},{gain:(LEVEL[name]||.2)*(MASS[id]||1)*(w.mix?.handling??1)*k,rate:w.handleRate||1,delay,wet:.08,vary:.025,own:true,weaponId:id});
  },
  // 다른 사람의 조작음 (위치 기반): 가까이 있는 적의 재장전을 들을 수 있다
  eventAt(a,type,id,pos){
