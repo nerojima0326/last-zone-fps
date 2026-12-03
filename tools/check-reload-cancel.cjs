@@ -53,6 +53,10 @@ const report=path.resolve(process.env.REPORT||'/tmp/lz-reload-cancel.json'),shot
     equip('ar7',false);I.lmb=true;tick(1/60);fail(!!P.reload,'누르고 있던 자동사격이 새 장전을 취소하지 않음');I.reset();
     equip('ar7',true);I.lmb=I.lmbHit=true;tick(1/60);fail(!!P.reload&&!P.reloadCancel,'빈 탄창 사격은 장전 유지');I.reset();
     equip('ar7',false);const stolen=a.weapons.rifle={id:'ar7',mag:1};P.reloadLogic(10);fail(!P.reload&&stolen.mag===1,'같은 종류의 교체 총에 탄약 지급 금지');
+    equip('kr98',false);while(P.reload.phase!=='end')P.reloadLogic(1/240);
+    const closed=G.Guns.reloadEvents('kr98',false,'end').find(e=>e[1]==='close')[0]+.03;
+    while(P.reload.t/P.phaseDur(P.reload,G.WEAPONS.kr98)<closed)P.reloadLogic(1/240);
+    fail(events.some(e=>e.type==='close'),'원본 볼트 닫기 실행');P.cancelReload();fail(!P.reloadCancel.close,'이미 닫힌 볼트 조작음 중복 금지');
     for(const action of ['heal','throw','knock','death']){
      equip('ar7',false);I.lmb=I.lmbHit=true;tick(1/60);I.reset();
      if(action==='heal'){a.hp=50;a.meds.medkit=1;P.startHeal();}
@@ -60,7 +64,7 @@ const report=path.resolve(process.env.REPORT||'/tmp/lz-reload-cancel.json'),shot
      else if(action==='knock')P.onKnock();else P.onDeath();
      fail(!P.reload&&!P.reloadCancel&&!P.autoReload,action+' 예약 해제');
     }
-    return {guns:G.GUN_IDS.length,cases:rows.length,rows,firing,switching,edgeCases:19};
+    return {guns:G.GUN_IDS.length,cases:rows.length,rows,firing,switching,edgeCases:20};
    }finally{G.Audio.click=click;P.fire=fire;P.init(a);I.reset();}
   });
   console.log('통과: 총기 '+result.logic.guns+'종, 취소 시점 '+result.logic.cases+'건, 사격·교체 각 '+result.logic.firing.length+'건');

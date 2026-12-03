@@ -432,15 +432,11 @@ const P = G.Player = {
     if(!R||stow)return !!R;
     const inst=this.a.weapons[this.a.cur],def=inst&&G.WEAPONS[inst.id];
     if(!def||inst!==R.weapon)return false;
-    let close=null;
+    let close=(R.kind==='break'||def.action==='bolt')&&(R.phase==='load'||R.phase==='end')?'close':null;
     const p=R.phase?R.t/this.phaseDur(R,def):R.t/R.dur;
-    if(R.kind==='break'||def.action==='bolt') {
-      const open=R.kind==='break'?.4:.42,end=R.kind==='break'?.3:.42;
-      if(R.phase==='load'||(R.phase==='start'&&p>=open)||(R.phase==='end'&&p<end))close='close';
-    } else if(!R.phase||R.phase==='start') {
-      const events=G.Guns.reloadEvents(inst.id,R.empty,R.phase,R.port);
-      for(const [at,name]of events){if(at>p)break;if(name==='open'||name==='coveropen')close=name==='coveropen'?'coverclose':'close';else if(name==='close'||name==='coverclose')close=null;}
-    }
+    // v116 원본 모션의 열기·닫기 시각으로 판단해 이미 닫힌 볼트의 조작음을 중복하지 않는다.
+    const events=G.Guns.reloadEvents(inst.id,R.empty,R.phase,R.port);
+    for(const [at,name]of events){if(at>p)break;if(name==='open'||name==='coveropen')close=name==='coveropen'?'coverclose':'close';else if(name==='close'||name==='coverclose')close=null;}
     if(this.pumpT>=0)close='close';
     const dur=close?.32:.16;
     this.reloadCancel={weapon:inst,t:0,dur,close,fire:false};this.pumpT=-1;
