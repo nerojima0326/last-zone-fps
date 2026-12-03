@@ -14,6 +14,7 @@ const report=path.resolve(process.env.REPORT||'/tmp/lz-reload-cancel.json'),shot
     P.startReload();fail(!!P.reload,id+' 장전 시작');return a.weapons[a.cur];
    };
    const tick=dt=>{P.time+=dt;P.weaponsLogic(dt,P.time);I.endFrame();};
+   const release=()=>{I.lmb=I.rmb=false;I.endFrame();};
    const advance=(seconds,dt)=>{for(let t=0;t+dt<seconds;t+=dt){P.time+=dt;P.reloadLogic(dt);}};
    try{
     for(const id of G.GUN_IDS)for(const empty of [false,true]){
@@ -38,10 +39,10 @@ const report=path.resolve(process.env.REPORT||'/tmp/lz-reload-cancel.json'),shot
     const firing=[],switching=[];
     for(const id of G.GUN_IDS){
      const d=G.WEAPONS[id],w=equip(id,false);advance(.2,1/60);const before=w.mag+a.ammo[d.ammo];
-     I.lmb=I.lmbHit=true;tick(1/60);fail(!P.reload&&P.reloadCancel?.fire&&shots===0,id+' 사격 취소·복귀 대기');I.reset();
+     I.lmb=I.lmbHit=true;tick(1/60);fail(!P.reload&&P.reloadCancel?.fire&&shots===0,id+' 사격 취소·복귀 대기');release();
      const delay=P.reloadCancel.dur;for(let n=0;n<90;n++)tick(1/60);
      fail(shots===1&&w.mag+a.ammo[d.ammo]===before-1,id+' 짧은 클릭 한 발만 사격');firing.push({id,delay});
-     equip(id,false);advance(.2,1/60);I.lmb=I.lmbHit=true;tick(1/60);I.reset();const ammo=a.weapons[a.cur].mag;
+     equip(id,false);advance(.2,1/60);I.lmb=I.lmbHit=true;tick(1/60);release();const ammo=a.weapons[a.cur].mag;
      P.switchTo('melee');fail(!P.reload&&!P.reloadCancel&&!P.autoReload,id+' 교체 취소');for(let n=0;n<60;n++)tick(1/60);
      fail(shots===0&&a.weapons[d.cls].mag===ammo,id+' 교체 후 이전 총 예약 사격 금지');switching.push(id);
     }
@@ -57,14 +58,16 @@ const report=path.resolve(process.env.REPORT||'/tmp/lz-reload-cancel.json'),shot
     const closed=G.Guns.reloadEvents('kr98',false,'end').find(e=>e[1]==='close')[0]+.03;
     while(P.reload.t/P.phaseDur(P.reload,G.WEAPONS.kr98)<closed)P.reloadLogic(1/240);
     fail(events.some(e=>e.type==='close'),'원본 볼트 닫기 실행');P.cancelReload();fail(!P.reloadCancel.close,'이미 닫힌 볼트 조작음 중복 금지');
+    equip('ar7',false);I.lmb=I.lmbHit=true;tick(1/60);fail(P.reloadCancel?.fire,'입력 초기화 전 예약 사격');I.reset();
+    for(let n=0;n<90;n++)tick(1/60);fail(shots===0&&!P.reloadCancel,'일시정지·창 전환 뒤 예약 사격 금지');
     for(const action of ['heal','throw','knock','death']){
-     equip('ar7',false);I.lmb=I.lmbHit=true;tick(1/60);I.reset();
+     equip('ar7',false);I.lmb=I.lmbHit=true;tick(1/60);release();
      if(action==='heal'){a.hp=50;a.meds.medkit=1;P.startHeal();}
      else if(action==='throw'){a.throwables.frag=1;P.throwKind='frag';P.startThrow(false,true,'KeyG');}
      else if(action==='knock')P.onKnock();else P.onDeath();
      fail(!P.reload&&!P.reloadCancel&&!P.autoReload,action+' 예약 해제');
     }
-    return {guns:G.GUN_IDS.length,cases:rows.length,rows,firing,switching,edgeCases:20};
+    return {guns:G.GUN_IDS.length,cases:rows.length,rows,firing,switching,edgeCases:21};
    }finally{G.Audio.click=click;P.fire=fire;P.init(a);I.reset();}
   });
   console.log('통과: 총기 '+result.logic.guns+'종, 취소 시점 '+result.logic.cases+'건, 사격·교체 각 '+result.logic.firing.length+'건');
@@ -119,7 +122,7 @@ const report=path.resolve(process.env.REPORT||'/tmp/lz-reload-cancel.json'),shot
    for(const id of G.GUN_IDS){
     gunStudio.select(id,false);const w=P.a.weapons[P.a.cur],d=G.WEAPONS[id];P.startReload();
     for(let n=0;n<12;n++){P.time+=1/60;P.reloadLogic(1/60);P.updateCamera(1/60);}
-    P.a.ammo[d.ammo]=0;const before=w.mag;I.lmb=I.lmbHit=true;P.weaponsLogic(1/60,P.time);I.reset();
+    P.a.ammo[d.ammo]=0;const before=w.mag;I.lmb=I.lmbHit=true;P.weaponsLogic(1/60,P.time);I.lmb=false;I.endFrame();
     for(let n=0;n<45;n++){P.time+=1/60;P.weaponsLogic(1/60,P.time);I.endFrame();P.updateCamera(1/60);}
     if(w.mag!==before-1||P.reload||P.reloadCancel)throw Error(id+' 실제 사격·반동 연결 실패');rows.push(id);
    }return rows;
