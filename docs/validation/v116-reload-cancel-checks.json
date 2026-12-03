@@ -1,0 +1,179 @@
+{
+  "version": 116,
+  "branch": "feat/reload-cancel-v116",
+  "baseCommit": "c357027684704ff1d231ec6277278dfb5f39a566",
+  "sourceCommit": "2fff38817e24a720731a46e266c13a7fad385594",
+  "runtime": {
+    "sha256": "409bbff206654ac8b5f7e2b1baa36b9f90c6756dd72be595ff1a75147c5bf2a3",
+    "fileCount": 93,
+    "algorithm": "정렬한 index.html·version.txt·js·css의 파일명과 NUL, 내용의 SHA-256"
+  },
+  "scope": "관련 기존 12종과 새 검사 1종. 전체 검사 목록을 모두 실행한 것은 아님.",
+  "environment": {
+    "CHROME_BIN": "/usr/bin/chromium",
+    "THREE_DIR": "/workspace/last-zone-fps-reload-cancel-v116/node_modules/three"
+  },
+  "followup": "닫힌 볼트의 조작음 중복과 입력 초기화 후 예약 사격을 보정하고 최종본에서 전용 검사 및 전투·운전 입력·일시정지 검사를 재실행했다.",
+  "checks": [
+    {
+      "name": "check-reload-cancel.cjs",
+      "command": "CHROME_BIN=/usr/bin/chromium THREE_DIR=/workspace/last-zone-fps-v104-merge/node_modules/three REPORT=/workspace/artifacts/v116-reload-cancel/reload-cancel.json SHOTS=/workspace/artifacts/v116-reload-cancel/shots npm run check:reload-cancel",
+      "status": "통과",
+      "seconds": 97.62,
+      "log": "/workspace/artifacts/v116-reload-cancel/reload-cancel.log"
+    },
+    {
+      "name": "check-aim.cjs",
+      "command": "node tools/check-aim.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 86.4,
+      "reason": "",
+      "log": "/workspace/artifacts/v116-reload-cancel/regression/check-aim/console.log"
+    },
+    {
+      "name": "check-bundled-viewmodels.cjs",
+      "command": "node tools/check-bundled-viewmodels.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 140.3,
+      "reason": "",
+      "log": "/workspace/artifacts/v116-reload-cancel/regression/check-bundled-viewmodels/console.log"
+    },
+    {
+      "name": "check-classic-hands.cjs",
+      "command": "node tools/check-classic-hands.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 59.6,
+      "reason": "",
+      "log": "/workspace/artifacts/v116-reload-cancel/regression/check-classic-hands/console.log"
+    },
+    {
+      "name": "check-clearance.cjs",
+      "command": "node tools/check-clearance.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 7.2,
+      "reason": "",
+      "log": "/workspace/artifacts/v116-reload-cancel/regression/check-clearance/console.log"
+    },
+    {
+      "name": "check-combat.cjs",
+      "command": "node tools/check-combat.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 60.3,
+      "reason": "",
+      "log": "/workspace/artifacts/v116-reload-cancel/input-regression/check-combat/console.log"
+    },
+    {
+      "name": "check-driving-input.cjs",
+      "command": "node tools/check-driving-input.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 27.8,
+      "reason": "",
+      "log": "/workspace/artifacts/v116-reload-cancel/input-regression/check-driving-input/console.log"
+    },
+    {
+      "name": "check-expanded-motion.cjs",
+      "command": "node tools/check-expanded-motion.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 37.7,
+      "reason": "",
+      "log": "/workspace/artifacts/v116-reload-cancel/regression/check-expanded-motion/console.log"
+    },
+    {
+      "name": "check-reloads.cjs",
+      "command": "node tools/check-reloads.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 48.3,
+      "reason": "",
+      "log": "/workspace/artifacts/v116-reload-cancel/regression/check-reloads/console.log"
+    },
+    {
+      "name": "check-session-polish.cjs",
+      "command": "node tools/check-session-polish.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 46.6,
+      "reason": "",
+      "log": "/workspace/artifacts/v116-reload-cancel/input-regression/check-session-polish/console.log"
+    },
+    {
+      "name": "check-training-range.cjs",
+      "command": "node tools/check-training-range.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 96.1,
+      "reason": "",
+      "log": "/workspace/artifacts/v116-reload-cancel/regression/check-training-range/console.log"
+    },
+    {
+      "name": "check-weapon-audio.cjs",
+      "command": "node tools/check-weapon-audio.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 42.8,
+      "reason": "",
+      "log": "/workspace/artifacts/v116-reload-cancel/regression/check-weapon-audio/console.log"
+    },
+    {
+      "name": "check-weapon-catalog.cjs",
+      "command": "node tools/check-weapon-catalog.cjs",
+      "status": "통과",
+      "exitCode": 0,
+      "seconds": 80.2,
+      "reason": "",
+      "log": "/workspace/artifacts/v116-reload-cancel/regression/check-weapon-catalog/console.log"
+    }
+  ],
+  "summary": {
+    "passed": 13,
+    "failed": 0,
+    "unavailable": 0,
+    "guns": 30,
+    "cancellationCases": 900,
+    "motionCases": 360,
+    "queuedFireCases": 30,
+    "realFireCases": 30,
+    "switchCases": 30,
+    "edgeCases": 21,
+    "mobileCases": 30,
+    "keyboard": true,
+    "remapped": true,
+    "audio": {
+      "cancelled": 1,
+      "preserved": 3
+    },
+    "cancelRecovery": {
+      "operatingLimitMm": 3,
+      "returnLimitMm": 10,
+      "maxOperatingMm": 0,
+      "maxReturnMm": 2.858330946096381,
+      "failures": 0
+    },
+    "normalReloadClearance": {
+      "cases": 180,
+      "frames": 32334,
+      "maxOperatingMm": 0,
+      "maxReturnMm": 9.459739831178478,
+      "failures": 0
+    }
+  },
+  "artifacts": {
+    "root": "/workspace/artifacts/v116-reload-cancel",
+    "feature": "/workspace/artifacts/v116-reload-cancel/reload-cancel.json",
+    "firstRegressions": "/workspace/artifacts/v116-reload-cancel/regression/results.json",
+    "lastRegressions": "/workspace/artifacts/v116-reload-cancel/input-regression/results.json",
+    "screenshots": "/workspace/artifacts/v116-reload-cancel/shots",
+    "screenshotCount": 12
+  },
+  "limits": [
+    "30/60/144FPS는 고정 간격의 기능·모션 검사다. 실제 GPU 성능 측정이 아니다.",
+    "모바일은 844×390 Android Chrome 조건의 브라우저 에뮬레이션이다."
+  ]
+}
