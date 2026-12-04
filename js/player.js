@@ -19,7 +19,7 @@ const P = G.Player = {
     this.scopeView = 0; this.breath = 1; this.breathLock = false; this.swayT = 0; this._rl = {};
     this.throwSt = null; this.throwKind = 'frag';
     this.heal = null; this.revive = null;
-    this.bloom = 0; this.fireMode = 'auto';
+    this.bloom = 0; this.fireMode = 'auto'; this.reloadSprintHeld = false;
     this.camY = 0; this.landDip = 0; this.stepPhase = 0; this.stepDist = 0; this.camKick = 0;
     this.flashAmt = 0; this.flashHold = 0;
     this.orbitYaw = 0; this.orbitPitch = -0.3; this.specIdx = 0; this.specTarget = null;
@@ -157,7 +157,7 @@ const P = G.Player = {
       else if (a.onGround && !a.inWater) { a.prone = true; a.crouch = false; this.cancelHeal(); }
     }
     if (a.prone && (a.knocked || a.inWater)) a.prone = false;
-    const sprint = I.down('ShiftLeft') && fwd > 0 && this.ads < 0.3 && !a.crouch && !a.prone && !a.knocked && !this.heal && !(I.lmb && isGun && !this.reload);
+    const sprint = I.down('ShiftLeft') && fwd > 0 && this.ads < 0.3 && !a.crouch && !a.prone && !a.knocked && !this.heal && !this.reload && !this.reloadCancel && !(I.lmb && isGun);
     this.sprinting = sprint;
     // 기울이기 (Q/E): 달리는 중·기절 중에는 풀린다
     const wantLean = sprint || a.knocked || !a.onGround ? 0 : (I.down('KeyE') ? 1 : 0) - (I.down('KeyQ') ? 1 : 0);
@@ -203,6 +203,8 @@ const P = G.Player = {
   },
   weaponsLogic(dt, now) {
     const I = G.Input, a = this.a;
+    const reloading=this.reload,sprint=I.down('ShiftLeft')&&I.down('KeyW')&&!I.down('KeyS')&&!a.crouch&&!a.prone&&!a.knocked&&!this.heal;
+    const sprintHit=sprint&&!this.reloadSprintHeld;this.reloadSprintHeld=sprint; // v117 모바일 스틱도 새 질주 입력만 장전을 끊는다
     const cancel=this.reloadCancel,cancelShot=this.reloadCancelLogic(dt); // v116 손·작동부 복귀 뒤 예약한 한 발만 허용
     // 슬롯
     if (I.hit('Digit1')) this.switchTo('rifle');
@@ -233,9 +235,14 @@ const P = G.Player = {
     if (this.sw) {
       this.sw.t += dt;
       const t = this.sw.t;
-      if (t >= 0.2 && a.cur !== this.sw.to) { a.cur = this.sw.to; if (a.cur === 'throw') G.VM.setThrowKind(this.throwKind); }
-      this.raise = t < 0.2 ? (this.sw.from ?? 1) * (1 - U.smoothstep(0, .2, t)) : U.smoothstep(.2, .46, t);
-      if (t >= 0.46) { this.sw = null; this.raise = 1; }
+      if(this.sw.returning){
+        this.raise=U.lerp(this.sw.from,1,U.smoothstep(0,.12,t));
+        if(t>=.12){this.sw=null;this.raise=1;}
+      }else{
+        if (t >= 0.2 && a.cur !== this.sw.to) { a.cur = this.sw.to; if (a.cur === 'throw') G.VM.setThrowKind(this.throwKind); }
+        this.raise = t < 0.2 ? (this.sw.from ?? 1) * (1 - U.smoothstep(0, .2, t)) : U.smoothstep(.2, .46, t);
+        if (t >= 0.46) { this.sw = null; this.raise = 1; }
+      }
     }
     const inst = a.weapons[a.cur], def = inst ? G.WEAPONS[inst.id] : G.WEAPONS[a.cur];
     const isGun = !!inst && !!def && !!def.pellets;
@@ -257,6 +264,7 @@ const P = G.Player = {
     this.camKick = U.damp(this.camKick, 0, 12, dt);
     // 재장전
     if (this.reload) this.reloadLogic(dt);
+    if(this.reload&&this.reload===reloading&&sprintHit)this.cancelReload(); // v117 새 질주 입력으로 삽입 뒤 후반 모션을 끊는다
     // 펌프
     if (this.pumpT >= 0) {
       const prev = this.pumpT;
@@ -316,12 +324,16 @@ const P = G.Player = {
     if (slot === 'throw') { if (a.throwCount() <= 0) return; if (a.throwables[this.throwKind] <= 0) this.cycleThrow(); }
     else if (slot !== 'fists' && slot !== 'melee' && !a.weapons[slot]) return;
     if ((this.sw ? this.sw.to : a.cur) === slot) return;
+    if(this.sw?.reloadCancel&&this.sw.t<.2&&slot===a.cur){
+      this.sw={t:0,from:this.raise,to:slot,returning:true,reloadCancel:true};return; // v117 총을 내리다 재선택하면 곧바로 들어 올린다
+    }
+    const reloadCancel=!!(this.reload||this.reloadCancel||this.sw?.reloadCancel);
     this.cancelReload(true); this.cycleT = -1; this.pumpT = -1;
     this.melee = null; a.melee = null; this.knifeSeen = null; this.punchT = -1;
     const next = a.weapons[slot];
     if (next) { G.VM.ensure(next.id); G.AssetVM?.request(next.id); }
     else if (slot === 'melee') G.VM.ensure(a.knife);
-    this.sw = { t: 0, from: this.raise, to: slot };
+    this.sw = { t: 0, from: this.raise, to: slot, reloadCancel };
     G.SessionPerf?.mark('무기 교체');
     G.Audio.click('switch');
   },
@@ -424,22 +436,25 @@ const P = G.Player = {
     this.cycleT = -1;
     this.cancelHeal();
   },
-  // v116 취소는 새 탄을 지급하지 않는다. 이미 넣은 개별 탄만 유지하고 손·작동부를 복귀한다.
+  // v117 삽입 전 중단은 기존 탄만, 삽입 후 캔슬은 채운 탄을 유지한다.
   cancelReload(stow=false) {
     const R=this.reload,C=this.reloadCancel,id=R?.weaponId||C?.weapon.id;
     this.reload=null;this.reloadCancel=null;this.autoReload=null;
     if(id)G.WeaponAudio?.cancelReload(id);
+    if(R&&stow)G.PoseRecovery?.cancel(.12);
     if(!R||stow)return !!R;
     const inst=this.a.weapons[this.a.cur],def=inst&&G.WEAPONS[inst.id];
     if(!def||inst!==R.weapon)return false;
     let close=(R.kind==='break'||def.action==='bolt')&&(R.phase==='load'||R.phase==='end')?'close':null;
-    const p=R.phase?R.t/this.phaseDur(R,def):R.t/R.dur;
+    const p=R.phase==='load'?R.shellT/R.cyc:R.phase?R.t/this.phaseDur(R,def):R.t/R.dur;
     // v116 원본 모션의 열기·닫기 시각으로 판단해 이미 닫힌 볼트의 조작음을 중복하지 않는다.
-    const events=G.Guns.reloadEvents(inst.id,R.empty,R.phase,R.port);
+    const events=(!R.phase||R.eventPhase===R.phase)&&R.sounds||G.Guns.reloadEvents(inst.id,R.empty,R.phase,R.port);
     for(const [at,name]of events){if(at>p)break;if(name==='open'||name==='coveropen')close=name==='coveropen'?'coverclose':'close';else if(name==='close'||name==='coverclose')close=null;}
+    const late=!!R.committed&&inst.mag>0;
+    if(late)for(const [at,name]of events)if(at>p&&(name==='close'||name==='coverclose')){close=name;break;}
     if(this.pumpT>=0)close='close';
-    const dur=close?.32:.16;
-    this.reloadCancel={weapon:inst,t:0,dur,close,fire:false};this.pumpT=-1;
+    const dur=late?(close?.16:.08):(close?.32:.16);
+    this.reloadCancel={weapon:inst,t:0,dur,close,late,fire:false};this.pumpT=-1;
     this.nextFire=Math.max(this.nextFire,this.time+dur);
     return true;
   },
@@ -467,6 +482,11 @@ const P = G.Player = {
     if (R.phase === 'end') return (R.kind === 'break' ? 0.42 : (def.action === 'pump' && R.empty && !R.port ? 0.62 : 0.3)) * k;
     return G.Guns.reloadDuration(def.key,R.empty);
   },
+  // v117 삽입 사건당 한 번만 옮겨 취소·재시도에도 탄약 총량을 보존한다.
+  addReloadAmmo(R, inst, def, count) {
+    const n=Math.max(0,Math.min(count,(G.Attachments?.capacity(inst,def)||def.mag)-inst.mag,this.a.ammo[def.ammo]));
+    inst.mag+=n;this.a.ammo[def.ammo]-=n;R.committed=!!(R.committed||n);R.added=(R.added||0)+n;
+  },
   reloadLogic(dt) {
     const a = this.a, inst = a.weapons[a.cur], def = inst && G.WEAPONS[inst.id], R = this.reload;
     if (!inst || !def || R.weapon!==inst) { this.cancelReload(true); return; }
@@ -475,11 +495,10 @@ const P = G.Player = {
       const p = R.t / R.dur;
       if (!R.sounds) R.sounds = G.Guns.reloadEvents(inst.id, R.empty);
       this.reloadSounds(R, p, R.sounds, 'mag');
-      if (p >= 1) {
-        const n = Math.min((G.Attachments?.capacity(inst,def) || def.mag) - inst.mag, a.ammo[def.ammo]);
-        inst.mag += n; a.ammo[def.ammo] -= n;
-        this.reload = null;
+      if(!R.loaded&&p>=G.Guns.reloadInsertAt(inst.id,R.empty,null,false,false,R.sounds)){
+        this.addReloadAmmo(R,inst,def,Infinity);R.loaded=true;
       }
+      if (p >= 1) this.reload = null;
     } else {
       const pd = this.phaseDur(R, def);
       // 한 번에 넣을 탄 수 (더블배럴은 두 발이 비면 두 발을 한꺼번에)
@@ -487,7 +506,9 @@ const P = G.Player = {
       const cycle = () => {
         R.clip = !!def.clip && inst.mag === 0 && a.ammo[def.ammo] >= 2;
         R.per = R.clip ? def.clip : R.pair && def.mag - inst.mag >= 2 && a.ammo[def.ammo] >= 2 ? 2 : 1;
+        R.rounds=Math.min(R.per,def.mag-inst.mag,a.ammo[def.ammo]);R.lastShell=def.mag-inst.mag<=R.per||a.ammo[def.ammo]<=R.per;R.loaded=false;
         R.cyc = R.clip ? def.clipReload * G.Guns.reloadFactor(R.empty) / (G.RELOAD_SPEED || 1) : G.Guns.reloadDuration(inst.id,R.empty) * (R.per === 2 ? 1.3 : 1);
+        R.sounds=null;R.eventPhase=null;
       };
       const phaseP = R.phase === 'load' ? (R.shellT + dt) / R.cyc : R.t / pd;
       if (R.eventPhase !== R.phase) { R.eventPhase = R.phase; R.sounds = G.Guns.reloadEvents(inst.id, R.empty, R.phase, R.port); }
@@ -496,16 +517,16 @@ const P = G.Player = {
         if (R.kind === 'break' && !R.ej && R.t >= pd * 0.52) { R.ej = true; for (let i = inst.mag; i < def.mag; i++) this.ejectShell(true); }
         if (R.port) {
           // 배출구 장전: 한 발 떨어뜨리고 → 펌프를 밀거나 노리쇠 멈치를 눌러 닫는다
-          const style=G.Guns.rstyle(inst.id),close=style.portClose || (style.s==='semi'?0.63:0.68);
-          if (!R.ported && R.t >= pd * close) { R.ported = true; if (a.ammo[def.ammo] > 0) { inst.mag++; a.ammo[def.ammo]--; } }
+          if (!R.ported && phaseP>=G.Guns.reloadInsertAt(inst.id,R.empty,'start',true,false,R.sounds)) { R.ported = true; this.addReloadAmmo(R,inst,def,1); }
         }
         if (R.t > pd) { R.t = 0; R.shellT = 0; if (inst.mag >= def.mag || a.ammo[def.ammo] <= 0) R.phase = 'end'; else { R.phase = 'load'; cycle(); } }
       } else if (R.phase === 'load') {
         R.shellT += dt;
+        if(!R.loaded&&phaseP>=G.Guns.reloadInsertAt(inst.id,R.empty,'load',R.port,R.clip,R.sounds)){
+          this.addReloadAmmo(R,inst,def,R.rounds);R.loaded=true;
+        }
         if (R.shellT >= R.cyc) {
           R.shellT = 0; R.cycle = (R.cycle || 0) + 1;
-          const n = Math.min(R.per, def.mag - inst.mag, a.ammo[def.ammo]);
-          inst.mag += n; a.ammo[def.ammo] -= n;
           if (inst.mag >= def.mag || a.ammo[def.ammo] <= 0) { R.phase = 'end'; R.t = 0; } else cycle();
         }
       } else if (R.phase === 'end') {
@@ -792,6 +813,7 @@ const P = G.Player = {
       if (R.kind === 'mag' || R.kind === 'revolver') { rl.p = R.t / R.dur; rl.phase = null; rl.shellP = -1; }
       else { rl.phase = R.phase; rl.pp = R.phase === 'load' ? 0 : U.clamp(R.t / this.phaseDur(R, def), 0, 1); rl.shellP = R.phase === 'load' ? R.shellT / (R.cyc || def.reload) : -1; }
       rl.port = !!R.port; rl.per = R.per || 1;
+      rl.last=R.lastShell;rl.rounds=R.rounds;rl.loaded=!!R.loaded; // v117 삽입 후에도 같은 개별탄 클립을 끝까지 재생한다
     }
     G.WeaponObstruction?.restore(G.VM);
     G.VM.update(dt, {

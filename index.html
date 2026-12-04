@@ -11,7 +11,7 @@
 <script>
 // 새 버전이 올라왔는데 휴대폰이 예전 페이지를 기억하고 있으면 새로 불러온다
 (function () {
-  var BUILD = '116';
+  var BUILD = '117';
   window.LZ_BUILD = BUILD;
   try {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
@@ -200,7 +200,7 @@
         <div><kbd data-k="KeyQ">Q</kbd><kbd data-k="KeyE">E</kbd>좌우로 기울이기</div>
         <div><kbd>좌클릭</kbd>사격 / 투척</div>
         <div><kbd>우클릭</kbd>정조준 / 굴리기</div>
-        <div><kbd data-k="KeyR">R</kbd>재장전 · 다시 눌러 취소</div>
+        <div><kbd data-k="KeyR">R</kbd>재장전 · 삽입 뒤 질주/무기 교체 캔슬</div>
         <div><kbd data-k="KeyV">V</kbd>조준경 교체</div>
         <div class="wide"><kbd data-k="ShiftLeft">Shift</kbd>숨 참기 (배율 조준 중)</div>
         <div class="wide"><kbd data-k="Digit1">1</kbd><kbd data-k="Digit2">2</kbd><kbd data-k="Digit3">3</kbd>주무기 · 산탄총 · 권총</div>

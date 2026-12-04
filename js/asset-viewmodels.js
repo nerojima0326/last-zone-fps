@@ -608,6 +608,7 @@ const AV = G.AssetVM = {
   },
   // 산탄총: 이번 한 발이 마지막인가 (탄창이 차거나 예비탄이 떨어진다)
   lastShell(id, R) {
+    if(R.last!==undefined)return R.last; // v117 삽입 시 탄수가 바뀌어도 클립을 중간에 교체하지 않는다
     const a = G.Game?.player, inst = a?.weapons?.[a.cur], def = G.WEAPONS[id];
     if (!inst || inst.id !== id) return false;
     const per = R.per || 1;
@@ -829,7 +830,7 @@ const AV = G.AssetVM = {
           else { k.clip.position.copy(k.seat); k.clip.rotation.set(0, 0, 0); }
           const dn = ss(0.64, 0.84, u) * k.clipStep * 5.6;
           // v64 예비탄이 5 발보다 적으면 클립에도 그만큼만 (위에서부터 비운다)
-          const have = Math.min(k.clipRounds.length, a?.ammo?.[G.WEAPONS[id].ammo] ?? 5);
+          const have = R.rounds??Math.min(k.clipRounds.length, a?.ammo?.[G.WEAPONS[id].ammo] ?? 5);
           k.clipRounds.forEach((r, i) => { const y = r.userData.y0 ?? (r.userData.y0 = r.position.y); r.position.y = y - dn; r.visible = i < have && k.clip.position.y + r.position.y > k.top.y + k.rdia * 0.3; if (i < have && !r.visible) extra++; });
         } else {
           // 한 발: 주머니 → 배출구 위 → 눌러 넣기 → 손잡이
@@ -867,7 +868,7 @@ const AV = G.AssetVM = {
       if (st.clipOut >= 0) { st.clipOut += dt; const t = st.clipOut; k.clip.position.copy(k.seat).add(new V(0.25 * t, 0.6 * t - 2.5 * t * t, 0.05 * t)); k.clip.rotation.z = -6 * t; if (t > 0.45) { k.clip.visible = false; st.clipOut = -1; for (const r of k.clipRounds) { r.visible = true; r.position.y = r.userData.y0 ?? r.position.y; } } }
     }
     // 내부 탄창: 들어 있는 탄 수만큼 (약실 한 발은 안 보인다)
-    const n = Math.min(k.rounds.length, Math.max(0, (R && R.phase === 'load' ? mag : mag - 1) + extra));
+    const n = Math.min(k.rounds.length, Math.max(0, (R && R.phase === 'load' ? mag-(R.loaded?(R.rounds||1):0) : mag - 1) + extra));
     k.rounds.forEach((r, i) => { r.visible = i < n; });
   },
   // [u, 점, 손가락 방향] 둘 사이
