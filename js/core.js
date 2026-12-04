@@ -219,6 +219,7 @@ G.Input = {
   hit(c) { return !!this.hits[c]; },
   reset() {
     this.keys = {}; this.lmb = this.rmb = false;
+    if(G.Player)G.Player.reloadSprintHeld=false; // v117 창 전환 뒤 첫 질주 입력도 새 입력으로 처리한다
     if(G.Player?.reloadCancel)G.Player.reloadCancel.fire=false; // v116 일시정지·창 전환 뒤 예약 사격 방지
     this.endFrame();
   },

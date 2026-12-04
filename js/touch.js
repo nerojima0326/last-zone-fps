@@ -298,8 +298,8 @@
       BY.reload.el.dataset.key=driving?'ShiftLeft':'KeyR';BY.reload.el.querySelector('span').textContent=driving?'가속':'장전';
       BY.jump.el.querySelector('span').textContent=driving?'드리프트':'점프';
     }
-    // v116 같은 장전 버튼을 다시 눌러 취소한다. 차량 가속 입력은 유지한다.
-    const reloadLabel=driving?'가속':P.reload?'취소':P.reloadCancel?'복귀':'장전';
+    // v117 삽입 전 중단과 삽입 후 모션 캔슬을 구분한다.
+    const reloadLabel=driving?'가속':P.reload?(P.reload.committed?'캔슬':'중단'):P.reloadCancel?'복귀':'장전';
     if(BY.reload.el.querySelector('span').textContent!==reloadLabel)BY.reload.el.querySelector('span').textContent=reloadLabel;
     const st = !a.alive ? 'dead' : (a.state === 'plane' || a.state === 'freefall' || a.state === 'chute') ? 'air' : 'ground';
     if (ui.dataset.st !== st) ui.dataset.st = st;
