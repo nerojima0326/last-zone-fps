@@ -1,4 +1,4 @@
-// v116 실제 총기 30종의 장전 취소·탄약 보존·복귀·키 재지정·터치 입력을 검사한다.
+// v117 삽입 전 중단·삽입 후 캔슬의 탄약 보존과 실제 입력을 검사한다.
 require('./artifact-paths.cjs');
 const fs=require('fs'),path=require('path'),assert=require('assert'),fixture=require('./expanded-motion-fixture.cjs');
 const report=path.resolve(process.env.REPORT||'/tmp/lz-reload-cancel.json'),shots=process.env.SHOTS;
@@ -22,10 +22,10 @@ const report=path.resolve(process.env.REPORT||'/tmp/lz-reload-cancel.json'),shot
      while(P.reload&&duration<40){P.reloadLogic(1/240);duration+=1/240;}fail(!P.reload,id+' 장전 시간 측정');
      for(const fps of [30,60,144])for(const fraction of [.05,.24,.52,.8,.98]){
       const w=equip(id,empty),initial=w.mag,total=w.mag+a.ammo[d.ammo],dt=1/fps;advance(duration*fraction,dt);
-      fail(!!P.reload,id+' 취소 전 장전 유지');const inserted=w.mag,phase=P.reload.phase;
+      fail(!!P.reload,id+' 취소 전 장전 유지');const inserted=w.mag,phase=P.reload.phase,loaded=P.reload.loaded;
       I.hits.KeyR=true;tick(dt);fail(!P.reload&&P.reloadCancel,id+' R 재입력 취소');
       fail(w.mag===inserted&&w.mag+a.ammo[d.ammo]===total,id+' 취소 순간 탄약 보존');
-      if(['mag','revolver'].includes(d.reloadType))fail(inserted===initial,id+' 미완료 탄창 지급 금지');
+      if(['mag','revolver'].includes(d.reloadType))fail(inserted===(loaded?Math.min(d.mag,total):initial),id+' 삽입 사건 전후 탄창 반영');
       P.startReload();fail(!P.reload,id+' 복귀 중 재장전 금지');events=[];
       for(let k=0;P.reloadCancel&&k<fps*2;k++)tick(dt);
       fail(!P.reloadCancel&&!P.reload&&!P.autoReload,id+' 복귀 종료·자동 장전 재시작 금지');
@@ -88,16 +88,21 @@ const report=path.resolve(process.env.REPORT||'/tmp/lz-reload-cancel.json'),shot
   });
   result.motion=await p.evaluate(()=>{
    const P=G.Player,I=G.Input,rows=[],failures=[],active=new Set(['handle','slide','bolt','pinch','button','buttonThumb','loader','shell','cylinder','cover']),returning=new Set(['support','reach','shellReach','grip']);
-   for(const id of G.GUN_IDS)for(const empty of [false,true])for(const fraction of [.24,.65])for(const fps of [30,60,144]){
+   for(const id of G.GUN_IDS)for(const empty of [false,true])for(const fraction of [.24,.65])for(const fps of [30,60,144])for(const method of ['manual','sprint','swap']){
     const dt=1/fps;
     gunStudio.select(id,empty);const d=G.WEAPONS[id],m=G.VM.models[id],idleGap=Math.max(m.armL.contactError,m.armR.contactError);P.startReload();
     const time=G.Guns.reloadDuration(id,empty)*fraction;
     for(let t=0;P.reload&&t<time;t+=dt){P.time+=dt;P.reloadLogic(dt);P.updateCamera(dt);}
+    if(method!=='manual')for(let n=0;P.reload&&!P.reload.committed&&n<fps*30;n++){P.time+=dt;P.reloadLogic(dt);P.updateCamera(dt);}
     if(!P.reload)throw Error(id+' 복귀 검사 전 장전 종료');
-    const before=P.a.weapons[P.a.cur].mag+P.a.ammo[d.ammo];I.hits.KeyR=true;P.weaponsLogic(dt,P.time);I.endFrame();
+    const before=P.a.weapons[P.a.cur].mag+P.a.ammo[d.ammo];
+    if(method==='manual')I.hits.KeyR=true;else if(method==='sprint')I.keys.KeyW=I.keys.ShiftLeft=true;else P.switchTo('melee');
+    P.weaponsLogic(dt,P.time);I.endFrame();if(method==='swap')P.switchTo(d.cls);
     let maxActive=0,maxReturn=0,maxGap=0,worst=null;
     for(let n=0;n<fps*.75;n++){
      P.time+=dt;P.weaponsLogic(dt,P.time);I.endFrame();P.updateCamera(dt);G.vmScene.updateMatrixWorld(true);
+     const recovery=G.PoseRecovery;
+     if(recovery.active&&recovery.cancelled&&recovery.source.loaded&&['mag','revolver'].includes(recovery.source.type)&&recovery.visual.p+1e-6<recovery.progress)throw Error(id+' 삽입 뒤 캔슬 중 탄창을 다시 빼는 모션');
      for(const [side,arm]of [['L',m.armL],['R',m.armR]]){
       const depth=G.Guns.armOverlap(arm,arm.bE.position,arm.bW.position,36)*1000;
       if((active.has(arm.contactMode)||returning.has(arm.contactMode))&&depth>(worst?.depth||0))worst={side,mode:arm.contactMode,depth,elbowDepth:G.Guns.armOverlap(arm,arm.bE.position,arm.bW.position,36,true)*1000,frame:n,cur:arm.cur.toArray(),wrist:arm.bW.position.toArray()};
@@ -109,7 +114,7 @@ const report=path.resolve(process.env.REPORT||'/tmp/lz-reload-cancel.json'),shot
     }
     if(P.reload||P.reloadCancel||G.PoseRecovery.active||G.PoseRecovery.wasReload)throw Error(id+' 취소 복귀 미완료');
     if(P.a.weapons[P.a.cur].mag+P.a.ammo[d.ammo]!==before)throw Error(id+' 복귀 중 탄약 변화');
-    const row={id,empty,fraction,fps,maxActive,maxReturn,maxGap,idleGap,worst};
+    const row={id,empty,fraction,fps,method,maxActive,maxReturn,maxGap,idleGap,worst};
     if(maxActive>3||maxReturn>10||maxGap>.025)failures.push(row);
     rows.push(row);
    }return {rows,failures};
@@ -119,12 +124,13 @@ const report=path.resolve(process.env.REPORT||'/tmp/lz-reload-cancel.json'),shot
   assert.deepEqual(result.motion.failures,[],'취소 복귀 접촉 오류 — '+report);
   result.liveFire=await p.evaluate(()=>{
    const P=G.Player,I=G.Input,rows=[];
-   for(const id of G.GUN_IDS){
+   for(const id of G.GUN_IDS)for(const when of ['early','inserted']){
     gunStudio.select(id,false);const w=P.a.weapons[P.a.cur],d=G.WEAPONS[id];P.startReload();
     for(let n=0;n<12;n++){P.time+=1/60;P.reloadLogic(1/60);P.updateCamera(1/60);}
+    if(when==='inserted')for(let n=0;P.reload&&!P.reload.committed&&n<2400;n++){P.time+=1/144;P.reloadLogic(1/144);P.updateCamera(1/144);}
     P.a.ammo[d.ammo]=0;const before=w.mag;I.lmb=I.lmbHit=true;P.weaponsLogic(1/60,P.time);I.lmb=false;I.endFrame();
     for(let n=0;n<45;n++){P.time+=1/60;P.weaponsLogic(1/60,P.time);I.endFrame();P.updateCamera(1/60);}
-    if(w.mag!==before-1||P.reload||P.reloadCancel)throw Error(id+' 실제 사격·반동 연결 실패');rows.push(id);
+    if(w.mag!==before-1||P.reload||P.reloadCancel)throw Error(id+' '+when+' 실제 사격·반동 연결 실패');rows.push({id,when});
    }return rows;
   });
   // v116 키 재지정과 키 반복 입력은 실제 브라우저 이벤트로 확인한다.
@@ -154,11 +160,40 @@ const report=path.resolve(process.env.REPORT||'/tmp/lz-reload-cancel.json'),shot
   for(const id of await p.evaluate(()=>G.GUN_IDS)){
    await p.evaluate(id=>gunStudio.select(id,false),id);const button=p.locator('#touchUI [data-id="reload"]');
    await button.tap();await p.waitForFunction(()=>G.Input.hit('KeyR'));
-   await p.evaluate(()=>{const P=G.Player;for(let n=0;n<12;n++){P.time+=1/60;P.weaponsLogic(1/60,P.time);G.Input.endFrame();P.updateCamera(1/60);}});await p.waitForFunction(()=>document.querySelector('#touchUI [data-id="reload"] span').textContent==='취소');
+   await p.evaluate(()=>{const P=G.Player;for(let n=0;n<12;n++){P.time+=1/60;P.weaponsLogic(1/60,P.time);G.Input.endFrame();P.updateCamera(1/60);}});await p.waitForFunction(()=>document.querySelector('#touchUI [data-id="reload"] span').textContent==='중단');
    await button.tap();await p.waitForFunction(()=>G.Input.hit('KeyR'));
    const row=await p.evaluate(()=>{const P=G.Player;P.weaponsLogic(1/60,P.time);G.Input.endFrame();if(P.reload||!P.reloadCancel)throw Error('터치 재입력 취소 실패');for(let n=0;n<30;n++){P.time+=1/60;P.weaponsLogic(1/60,P.time);G.Input.endFrame();P.updateCamera(1/60);}return {id:P.a.weapons[P.a.cur].id,mag:P.a.weapons[P.a.cur].mag,done:!P.reloadCancel};});
    assert(row.done);result.mobile.push(row);
   }
+  // v117 실제 조이스틱을 끝까지 밀어 삽입된 탄을 유지한 채 모션을 끊고 발사한다.
+  result.mobileSprint=[];const cdp=await p.context().newCDPSession(p);
+  for(const id of await p.evaluate(()=>G.GUN_IDS)){
+   const before=await p.evaluate(id=>{
+    gunStudio.select(id,true);const P=G.Player,I=G.Input,w=P.a.weapons[P.a.cur],d=G.WEAPONS[id];P.startReload();
+    for(let n=0;P.reload&&!P.reload.committed&&n<2400;n++){P.time+=1/144;P.reloadLogic(1/144);P.updateCamera(1/144);}
+    if(!P.reload||w.mag<=0)throw Error(id+' 터치 삽입 후 캔슬 준비 실패');I.endFrame();
+    return {mag:w.mag,total:w.mag+P.a.ammo[d.ammo]};
+   },id);
+   const box=await p.locator('#tStick').boundingBox(),x=box.x+box.width/2,y=box.y+box.height/2;
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-box.height*.49}]});
+   await p.evaluate(()=>{
+    const P=G.Player,I=G.Input;if(!I.down('KeyW')||!I.down('ShiftLeft'))throw Error('실제 조이스틱 질주 입력 실패');
+    P.time+=1/60;P.weaponsLogic(1/60,P.time);I.endFrame();
+    if(P.reload||!P.reloadCancel?.late)throw Error('실제 조이스틱 삽입 후 캔슬 실패');
+   });
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   await p.evaluate(()=>{const P=G.Player;for(let n=0;n<30;n++){P.time+=1/60;P.weaponsLogic(1/60,P.time);G.Input.endFrame();P.updateCamera(1/60);}});
+   const fireBox=await p.locator('#touchUI [data-id="fire"]').boundingBox();
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:fireBox.x+fireBox.width/2,y:fireBox.y+fireBox.height/2}]});
+   const row=await p.evaluate(before=>{
+    const P=G.Player,I=G.Input,w=P.a.weapons[P.a.cur],d=G.WEAPONS[w.id];if(!I.lmbHit)throw Error('실제 발사 터치 입력 실패');
+    P.time+=1/60;P.weaponsLogic(1/60,P.time);I.endFrame();
+    if(w.mag!==before.mag-1||w.mag+P.a.ammo[d.ammo]!==before.total-1)throw Error(w.id+' 터치 캔슬 뒤 실제 사격·탄약 보존 실패 '+JSON.stringify({before,mag:w.mag,reserve:P.a.ammo[d.ammo],time:P.time,nextFire:P.nextFire,cycle:P.cycleT}));
+    return {id:w.id,inserted:before.mag,afterShot:w.mag};
+   },before);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});result.mobileSprint.push(row);
+  }
+  await cdp.detach();
   await p.waitForFunction(()=>document.querySelector('#touchUI [data-id="reload"] span').textContent==='장전');assert.deepEqual(mobile.errors,[]);result.mobileErrors=mobile.errors;
  }finally{await mobile.close();fs.writeFileSync(report,JSON.stringify(result,null,2)+'\n');}
  console.log('통과: R 재입력·키 반복·모바일 30종 터치 취소');console.log('PASS 모든 총기 장전 취소 — '+report);

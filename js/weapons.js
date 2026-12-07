@@ -828,15 +828,20 @@ const Guns = G.Guns = {
       if(m.cancelSerial!==s.recoverySerial){
         c.q.copy(arm.handQ);c.from.copy(anchor).multiplyScalar(HAND_S).applyQuaternion(c.q).add(arm.bW.position);
         c.curl=arm.curl;c.thumb=arm.thumb;c.trig=arm.trig;c.mode=arm.contactMode;
+        c.portExit=!i&&m.id==='m1014'&&s.reload?.port&&s.reload.phase==='start'; // v117 배출구에서 먼저 손을 뺀 뒤 손목을 돌린다
         c.normal.fromArray(i?[-1,.06,0]:m.supportN);c.fingers.fromArray(i?[0,.88,-.48]:m.supportF);
         if(m.holdHandQ)c.endQ.copy(m.holdHandQ[i]);else c.endQ.setFromRotationMatrix(basis(c.fingers,c.normal));
       }
-      c.turn.copy(c.q).slerp(c.endQ,k);
+      const move=c.portExit?U.smoothstep(.18,1,k):k;
+      c.turn.copy(c.q).slerp(c.endQ,move);
       arm.palmRef=arm.palmTarget.copy(HAND_Z).applyQuaternion(c.turn);arm.fingerRef=arm.fingerTarget.copy(HAND_Y).applyQuaternion(c.turn);
       arm.contactMode=i?'grip':k<.35&&c.mode==='magazine'?'magazine':'reach';arm.reachRef=null;arm.contactLock=0;
       arm.curlT=U.lerp(c.curl,i?.9:.76,k);arm.thumbT=U.lerp(c.thumb,i?.65:.45,k);arm.trigT=U.lerp(c.trig,i?(s.reloadCancel?.fire?.7:.12):.7,k);
       const arc=Math.sin(Math.PI*k)*U.clamp(c.from.distanceTo(goal)/.12,0,1);
-      arm.tgt.copy(c.from).lerp(goal,k).add(_clearPoint.set((i?1:-1)*.09*arc,-.075*arc,.035*arc));
+      if(c.portExit){
+        const down=U.smoothstep(0,.22,k)*(1-U.smoothstep(.45,1,k));
+        arm.tgt.copy(c.from).lerp(goal,move).add(_clearPoint.set(.03*arc,-.12*down,.02*arc));
+      }else arm.tgt.copy(c.from).lerp(goal,k).add(_clearPoint.set((i?1:-1)*.09*arc,-.075*arc,.035*arc));
     }
     m.cancelSerial=s.recoverySerial;
   },
@@ -870,6 +875,13 @@ const Guns = G.Guns = {
     } else if (phase === 'load') list = [[def.reloadType === 'break' ? 0.58 : st.s === 'semi' ? 0.48 : 0.55, 'shell']];
     else list = def.reloadType === 'break' ? [[0.3, 'close']] : [];
     return list.filter(e => Number.isFinite(e[0]) && e[0] >= 0 && e[0] <= 1).sort((a, b) => a[0] - b[0]);
+  },
+  // v117 탄약 반영은 삽입 사건에 맞추고 후반 복귀 모션과 분리한다.
+  reloadInsertAt(id, empty, phase, port, clip, events) {
+    const list=events||this.reloadEvents(id,empty,phase,port);
+    const kind=G.WEAPONS[id].reloadType;
+    const hits=list.filter(e=>phase==='start'?e[1]==='port':phase==='load'?(clip?e[1]==='shell':e[1]==='shell'||e[1]==='magin'):(kind==='mag'||kind==='revolver')&&e[1]==='magin');
+    return hits.length?(clip?hits[hits.length-1][0]:hits[0][0]):1;
   },
   armOverlap,
   fitSupport(m,point,type){
