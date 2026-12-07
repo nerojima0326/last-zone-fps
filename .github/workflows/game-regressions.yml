@@ -56,7 +56,7 @@ jobs:
           JS
   browser:
     if: github.event_name != 'workflow_dispatch' || inputs.inspect_run == ''
-    name: ${{ github.event_name == 'workflow_dispatch' && inputs.checks != '' && '선택 게임 검사' || 'browser' }}
+    name: ${{ github.event_name == 'workflow_dispatch' && (inputs.inspect_run != '' && '이전 기록 진단 전용' || inputs.checks != '' && '선택 게임 검사') || 'browser' }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
